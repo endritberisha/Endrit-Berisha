@@ -1,0 +1,11 @@
+{
+  "name": "starsteps",
+  "private": true,
+  "version": "1.0.0",
+  "description": "StarSteps MVP full-stack app",
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "start": "sh -c 'npm run start --prefix backend & npm run start --prefix frontend'",
+    "dev": "sh -c 'npm run dev --prefix backend & npm run dev --prefix frontend'"
+  }
+}

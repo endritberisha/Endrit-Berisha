@@ -1,0 +1,58 @@
+{
+  "children": [
+    {
+      "id": "child-1",
+      "name": "Emma",
+      "totalPoints": 40
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-1",
+      "title": "Brush teeth",
+      "points": 5
+    },
+    {
+      "id": "task-2",
+      "title": "Do homework",
+      "points": 20
+    },
+    {
+      "id": "task-3",
+      "title": "Clean room",
+      "points": 10
+    }
+  ],
+  "rewards": [
+    {
+      "id": "reward-1",
+      "title": "Ice cream",
+      "points": 30
+    },
+    {
+      "id": "reward-2",
+      "title": "Movie night",
+      "points": 50
+    },
+    {
+      "id": "reward-3",
+      "title": "New toy",
+      "points": 100
+    }
+  ],
+  "completions": [
+    {
+      "id": "completion-1",
+      "childId": "child-1",
+      "taskId": "task-1",
+      "completedAt": "2026-01-01T12:00:00.000Z"
+    },
+    {
+      "id": "completion-2",
+      "childId": "child-1",
+      "taskId": "task-2",
+      "completedAt": "2026-01-02T12:00:00.000Z"
+    }
+  ],
+  "redemptions": []
+}
