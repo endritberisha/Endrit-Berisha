@@ -55,7 +55,7 @@ function buildDays(now, tz) {
 }
 function dayLoc(day) { if (day.offset === 0) return 'Sot'; if (day.offset === 1) return 'Nesër'; return WDLOC[day.wd].replace(/^t/, 'T') + ' më ' + day.d + ' ' + MON[day.m]; }
 
-function makeCal(biz, hours, appts, blocks, now) {
+function makeCal(biz, hours, appts, blocks, now, ownId) {
   const tz = biz.timezone || 'Europe/Belgrade', step = biz.slot_minutes || 30;
   const { days, nowMins } = buildDays(now, tz);
   const busy = [...appts.map((a) => [new Date(a.starts_at).getTime(), new Date(a.ends_at).getTime()]), ...blocks.map((b) => [new Date(b.starts_at).getTime(), new Date(b.ends_at).getTime()])];
@@ -69,6 +69,11 @@ function makeCal(biz, hours, appts, blocks, now) {
     if (!ok) return false;
     const a = toUTC(dd.y, dd.m, dd.d, s, tz).getTime(), b = toUTC(dd.y, dd.m, dd.d, e, tz).getTime();
     return !busy.some(([x, y]) => a < y && b > x);
+  }
+  function ownAt(k, t, dur = step) { // termini i këtij klienti në këtë orë (nëse ka)
+    const dd = day(k); if (!dd || !ownId) return null;
+    const a = toUTC(dd.y, dd.m, dd.d, mins(t), tz).getTime(), b = toUTC(dd.y, dd.m, dd.d, mins(t) + dur, tz).getTime();
+    return appts.find((x) => x.customer_id === ownId && a < new Date(x.ends_at).getTime() && b > new Date(x.starts_at).getTime()) || null;
   }
   function slots(k, dur = step) {
     const dd = day(k), out = []; if (!dd) return out;
@@ -88,7 +93,7 @@ function makeCal(biz, hours, appts, blocks, now) {
       return dd.key + ' = ' + name + ': të lira ' + (f.length ? f.join(', ') : 'asnjë');
     }).join('\n');
   }
-  return { tz, step, days, day, isFree, slots, nearest, summary, closed: (k) => !rowsOf(day(k)).length,
+  return { tz, step, days, day, isFree, ownAt, slots, nearest, summary, closed: (k) => !rowsOf(day(k)).length,
     range: (k, t, dur) => { const dd = day(k); return [toUTC(dd.y, dd.m, dd.d, mins(t), tz), toUTC(dd.y, dd.m, dd.d, mins(t) + dur, tz)]; } };
 }
 
@@ -126,7 +131,8 @@ function tool(services) {
             day: { type: 'string', enum: Array.from({ length: DAYS }, (_, i) => 'd' + i) },
             time: { type: 'string', description: 'p.sh. 9:00 ose 15:30' },
             service: { type: 'string', enum: services.map((s) => s.name) },
-            name: { type: 'string', description: 'Emri i klientit, nëse e ka thënë.' }
+            name: { type: 'string', description: 'Emri i klientit, nëse e ka thënë.' },
+            replace: { type: 'boolean', description: 'true VETËM kur klienti ka termin dhe ka konfirmuar që do ta LËVIZË në këtë orë të re.' }
           },
           required: ['day', 'time', 'service']
         },
@@ -138,7 +144,7 @@ function tool(services) {
   };
 }
 
-function prompt(biz, services, hours, knowledge, cal, nowTxt, upcoming, check) {
+function prompt(biz, services, hours, knowledge, cal, nowTxt, upcoming, check, custName) {
   const hrs = [1, 2, 3, 4, 5, 6, 0].map((w) => {
     const r = hours.filter((h) => h.weekday === w);
     if (!r.length) return WD[w] + ': mbyllur';
@@ -166,13 +172,18 @@ ${kn}
 
 ORËT E LIRA (çdo orë tjetër është e zënë ose ka kaluar):
 ${cal.summary()}
-${upcoming ? '\nKy klient ka termin: ' + upcoming + '\n' : ''}
+${custName ? '\nKlienti quhet ' + custName + ' (nga WhatsApp). Mos e pyet për emrin.' : ''}
+${upcoming ? 'Terminet e këtij klienti (të shënuara dhe të sakta): ' + upcoming : 'Ky klient s\'ka termin të shënuar.'}
+
 RREGULLAT PËR TERMINE
 - Duhen dita, ora dhe shërbimi. Pyet vetëm për atë që mungon.
 - "n 3", "ora 4" pa paradite/pasdite: orët 1–7 janë pasdite.
 - Nëse ora nuk është e lirë, thuaj që s'ka vend dhe propozo 1–2 orët e lira më të afërta.
 - Kur i ke të gjitha dhe ora është e lirë, plotëso "book" dhe në reply vetëm konfirmo: "U bo, të shënova për *të premten më 25 dhjetor në ora 9:00*, për qethje." Asgjë pas konfirmimit.
 - Mos konfirmo kurrë termin pa e plotësuar "book".
+- Terminet që i ke konfirmuar janë të shënuara dhe të sakta. Mos thuaj kurrë që ishte gabim dhe mos i ofro orë të tjera pa të kërkuar klienti.
+- Nëse klienti ka termin dhe kërkon orë tjetër, pyete: "Ta lëviz terminin nga [ora e vjetër] në [ora e re]?" Kur thotë po, plotëso "book" me "replace": true.
+- Kur klienti thotë vetëm "faleminderit", "ok" e të ngjashme, përgjigju shumë shkurt (p.sh. "S'ka gajle 👍") dhe mos pyet asgjë.
 - Për anulim: pyet a je i sigurt, dhe kur konfirmon plotëso "cancel": true dhe thuaj "U anulua termini."
 
 TJERA
@@ -230,6 +241,7 @@ async function saveMessage(conv, role, body, waId) {
   return Array.isArray(res) && res.length > 0; // false = mesazh i dyfishtë nga Meta
 }
 
+const ACK = /^(faleminderit|falemnderit|flm|rrofsh|rrofsh vlla|ok|okej|oki|okay|mire|mir|ne rregull|n rregull|shume mire|super|perfekt|thx|thanks|aha)?[\s!.👍🙏👌❤️]*$/i;
 async function handleCustomer(biz, phoneId, from, name, text, waId) {
   const { cust, conv } = await getConversation(biz, from, name);
   if (!(await saveMessage(conv, 'customer', text, waId))) return 'dup';
@@ -246,15 +258,24 @@ async function handleCustomer(biz, phoneId, from, name, text, waId) {
     db(`appointments?business_id=eq.${biz.id}&status=eq.booked&ends_at=gt.${q(nowIso)}&starts_at=lt.${q(from7)}&select=id,starts_at,ends_at,customer_id,service_id`),
     db(`blocks?business_id=eq.${biz.id}&ends_at=gt.${q(nowIso)}&starts_at=lt.${q(from7)}&select=starts_at,ends_at`),
     db(`messages?conversation_id=eq.${conv.id}&created_at=gt.${q(new Date(now.getTime() - 24 * 3600000).toISOString())}&order=created_at.desc&limit=16&select=role,body`),
-    db(`appointments?business_id=eq.${biz.id}&customer_id=eq.${cust.id}&status=eq.booked&starts_at=gt.${q(nowIso)}&order=starts_at&limit=1&select=id,starts_at,service_id`)
+    db(`appointments?business_id=eq.${biz.id}&customer_id=eq.${cust.id}&status=eq.booked&starts_at=gt.${q(nowIso)}&order=starts_at&limit=5&select=id,starts_at,ends_at,service_id`)
   ]);
   if (!services.length || !hours.length) return 'not-configured';
-  const cal = makeCal(biz, hours, appts, blocks, now);
+  const cal = makeCal(biz, hours, appts, blocks, now, cust.id);
   const p = parts(now, cal.tz);
   const nowTxt = `${WD[p.wd]} ${p.d} ${MON[p.m]} ${p.y}, ora ${fmt(p.h * 60 + p.mi)}`;
   const nameOfSvc = (id) => (services.find((s) => s.id === id) || {}).name;
-  let upcoming = '';
-  if (mine[0]) { const lp = parts(new Date(mine[0].starts_at), cal.tz); upcoming = `${WD[lp.wd]} ${lp.d} ${MON[lp.m]} në ora ${fmt(lp.h * 60 + lp.mi)}${nameOfSvc(mine[0].service_id) ? ', ' + nameOfSvc(mine[0].service_id) : ''}`; }
+  const descAppt = (a) => { const lp = parts(new Date(a.starts_at), cal.tz); return `${WD[lp.wd]} ${lp.d} ${MON[lp.m]} në ora ${fmt(lp.h * 60 + lp.mi)}${nameOfSvc(a.service_id) ? ' (' + nameOfSvc(a.service_id) + ')' : ''}`; };
+  const upcoming = mine.map(descAppt).join('; ');
+  const descLoc = (a) => { const lp = parts(new Date(a.starts_at), cal.tz); return `${WDLOC[lp.wd]} më ${lp.d} ${MON[lp.m]} në ora ${fmt(lp.h * 60 + lp.mi)}`; };
+  const localDay = (iso) => { const lp = parts(new Date(iso), cal.tz); return lp.y + '-' + lp.m + '-' + lp.d; };
+
+  // "faleminderit" / "ok" pas konfirmimit: s'ka nevojë për përgjigje
+  const lastShoku = hist.find((m) => m.role === 'shoku');
+  if (text.trim() && ACK.test(norm(text)) && lastShoku && /të shënova|u bo|u kry|u anulua|u lëviz/i.test(lastShoku.body)) {
+    await db(`conversations?id=eq.${conv.id}`, { method: 'PATCH', body: { last_message_at: nowIso } });
+    return 'ack';
+  }
 
   // historia për AI (rradha e duhur, role të alternuara)
   const history = [];
@@ -271,31 +292,50 @@ async function handleCustomer(biz, phoneId, from, name, text, waId) {
   let check = '';
   { let k = null, m = null;
     for (let i = history.length - 1; i >= 0 && !(k && m != null); i--) {
-      if (history[i].role !== 'user') continue; const s = norm(history[i].content);
+      if (history[i].role !== 'user') { if (/të shënova|U bo|U kry|U anulua/i.test(history[i].content)) break; continue; }
+      const s = norm(history[i].content);
       if (m == null) m = parseTime(s); if (!k) k = parseDay(cal, s);
     }
     if (k && m != null) {
       const t = fmt(Math.floor(m / cal.step) * cal.step), dd = cal.day(k);
       if (cal.closed(k)) check = `${dayLoc(dd)} (${k}) biznesi është MBYLLUR. Propozo ditë tjetër.`;
       else if (cal.isFree(k, t)) check = `${dayLoc(dd)} në ora ${t} (${k}) është E LIRË.`;
+      else if (cal.ownAt(k, t)) check = `${dayLoc(dd)} në ora ${t} (${k}) është termini që KY KLIENT e ka tashmë. Mos thuaj që është e zënë nga dikush tjetër.`;
       else { const alt = cal.nearest(k, t); check = `${dayLoc(dd)} në ora ${t} (${k}) është E ZËNË ose ka kaluar. MOS thuaj që është e lirë dhe MOS e plotëso "book". Propozo: ${alt.length ? alt.join(' ose ') : 'ditë tjetër'}.`; }
     } }
 
   let ai;
-  try { ai = await askAI(prompt(biz, services, hours, knowledge, cal, nowTxt, upcoming, check), history, services); }
+  try { ai = await askAI(prompt(biz, services, hours, knowledge, cal, nowTxt, upcoming, check, cust.name), history, services); }
   catch (e) { console.log(String(e)); await db(`conversations?id=eq.${conv.id}`, { method: 'PATCH', body: { status: 'needs_owner', summary: 'Shoku s\'arriti të përgjigjet', last_message_at: nowIso } }); return 'ai-error'; }
 
   let reply = ai.reply.slice(0, 1000), summary = null, status = 'shoku';
   if (ai.book && ai.book.day && ai.book.time) {
     const svc = services.find((s) => s.name.toLowerCase() === String(ai.book.service || '').toLowerCase());
     const t = String(ai.book.time).replace(/^0(\d)/, '$1');
-    if (svc && cal.isFree(ai.book.day, t, svc.duration_min)) {
+    const dd = cal.day(ai.book.day);
+    const sameDay = dd ? mine.filter((a) => localDay(a.starts_at) === dd.y + '-' + dd.m + '-' + dd.d) : [];
+    const old = ai.book.replace ? (sameDay[0] || mine[0]) : null;
+    const sameSlot = (a) => svc && dd && cal.range(ai.book.day, t, svc.duration_min)[0].getTime() === new Date(a.starts_at).getTime();
+    const freeIgnoringOld = (kk, tt, du) => {
+      if (cal.isFree(kk, tt, du)) return true;
+      if (!old) return false;
+      const c2 = makeCal(biz, hours, appts.filter((a) => a.id !== old.id), blocks, now, cust.id); return c2.isFree(kk, tt, du);
+    };
+    const wantsAnother = /tjet[eë]r|edhe nj[eë]|p[eë]r djalin|p[eë]r vllan|p[eë]r shokun|dy termine/i.test(text);
+    if (svc && sameDay.some(sameSlot)) {
+      reply = 'Ke termin pikërisht në atë orë 👍';
+    } else if (svc && sameDay.length && !ai.book.replace && !wantsAnother) {
+      reply = `Ke termin *${descLoc(sameDay[0])}*. Ta lëviz në *${t}*, apo do edhe një termin tjetër?`;
+    } else if (svc && freeIgnoringOld(ai.book.day, t, svc.duration_min)) {
+      if (old) await db(`appointments?id=eq.${old.id}`, { method: 'PATCH', body: { status: 'cancelled' } });
       const [s, e] = cal.range(ai.book.day, t, svc.duration_min);
       try {
         await db('appointments', { method: 'POST', body: { business_id: biz.id, customer_id: cust.id, customer_name: ai.book.name || cust.name || from, service_id: svc.id, starts_at: s.toISOString(), ends_at: e.toISOString(), source: 'shoku' }, prefer: 'return=minimal' });
         if (ai.book.name && !cust.name) await db(`customers?id=eq.${cust.id}`, { method: 'PATCH', body: { name: ai.book.name } });
         summary = 'Termin: ' + dayLoc(cal.day(ai.book.day)).toLowerCase() + ' ' + t + ', ' + svc.name;
+        if (old) summary = 'Termini u lëviz: ' + dayLoc(cal.day(ai.book.day)).toLowerCase() + ' ' + t + ', ' + svc.name;
       } catch (err) {
+        if (old) await db(`appointments?id=eq.${old.id}`, { method: 'PATCH', body: { status: 'booked' } }).catch(() => {});
         if (err.code !== '23P01') throw err;
         const alt = cal.nearest(ai.book.day, t, svc.duration_min);
         reply = 'Më fal, ajo orë sapo u zë.' + (alt.length ? ' Kemi të lirë në *' + alt.join('* ose *') + '*. Cilën e do?' : ' Të gjej ditë tjetër?');
