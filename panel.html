@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<title>Shoku – paneli</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shoku">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:'DM Sans',system-ui,sans-serif;color:#1d1d1f;background:#fafafa;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font:inherit}
+.app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:#fafafa}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #f0f0f0;padding:calc(env(safe-area-inset-top) + 14px) 20px 12px;display:flex;flex-direction:column;gap:14px}
+.muted{color:#6e6e73}
+.h1{font-size:26px;font-weight:800;letter-spacing:-0.03em}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;padding:8px 12px;border-radius:999px;min-height:36px}
+.pill i{width:8px;height:8px;border-radius:50%}
+.on{background:#E9F9EF;color:#0d6e3a}.on i{background:#25D366}
+.off{background:#f2f2f4;color:#6e6e73}.off i{background:#a1a1a6}
+.days{display:flex;gap:6px}
+.day{flex:1;border-radius:14px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:2px;background:#f5f5f7;min-height:52px}
+.day span{font-size:11px;font-weight:700;opacity:.7}.day b{font-size:17px}
+.day.sel{background:#1d1d1f;color:#fff}
+.day.closed{opacity:.45}
+.list{flex:1;padding:14px 20px 140px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:12px;align-items:stretch}
+.tm{width:46px;flex:none;font-size:13px;font-weight:700;color:#86868b;padding-top:14px}
+.slot{flex:1;text-align:left;border-radius:16px;padding:10px 14px;min-height:52px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.bk{background:#fff;border:1px solid #ececec;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.bk.done{opacity:.6}
+.fr{border:1.5px dashed #cfe9d9;color:#128C4A;font-weight:700;font-size:14px;flex-direction:row;align-items:center;justify-content:space-between}
+.bl{background:repeating-linear-gradient(135deg,#f5f5f7 0 8px,#ececf0 8px 16px);color:#86868b;font-size:14px;font-weight:700}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+.t-shoku{background:#E9F9EF;color:#0d6e3a}.t-telefon{background:#EEF0FF;color:#3b44b0}.t-ti{background:#f2f2f4;color:#6e6e73}
+.now{display:flex;align-items:center;gap:8px;margin:-2px 0}
+.now span{width:46px;font-size:11px;font-weight:800;color:#e5484d}
+.now i{flex:1;height:2px;background:#e5484d;position:relative}
+.now i:before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#e5484d}
+.empty{text-align:center;color:#6e6e73;padding:40px 10px;font-size:15px;line-height:1.5}
+.fab{position:fixed;right:max(20px,calc(50% - 240px));bottom:calc(env(safe-area-inset-bottom) + 92px);height:56px;padding:0 22px;border-radius:999px;background:#128C4A;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 24px rgba(18,140,74,.35);z-index:6}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid #f0f0f0;padding-bottom:env(safe-area-inset-bottom)}
+.tabs div{max-width:520px;margin:0 auto;display:flex;justify-content:space-around;height:72px;align-items:center}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#86868b;min-width:80px;min-height:48px;justify-content:center}
+.tab.sel{color:#128C4A}
+.tab i{width:22px;height:22px;border:2.5px solid currentColor;border-radius:6px}
+.tab:nth-child(2) i{border-radius:8px;height:20px}.tab:nth-child(3) i{border-radius:50%}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:10;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;display:none}
+.sheet>div>*{flex-shrink:0}
+.sheet>div{max-width:520px;margin:0 auto;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.15);padding:14px 22px calc(env(safe-area-inset-bottom) + 26px);display:flex;flex-direction:column;gap:16px;max-height:88vh;overflow:auto}
+.open .dim,.open .sheet{display:block}
+.grab{width:40px;height:5px;border-radius:9px;background:#d2d2d7;align-self:center}
+.lbl{font-size:13px;font-weight:700;color:#6e6e73;text-transform:uppercase;letter-spacing:.04em}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:15px;font-weight:700;padding:10px 14px;border-radius:14px;background:#f5f5f7;min-height:44px}
+.chip.sel{background:#128C4A;color:#fff}
+.inp{height:50px;border-radius:14px;background:#f5f5f7;border:0;padding:0 16px;font-size:16px;width:100%;outline:none}
+.inp:focus{box-shadow:inset 0 0 0 2px #25D366}
+.btn{display:flex;align-items:center;justify-content:center;height:54px;border-radius:999px;font-weight:800;font-size:17px;width:100%}
+.btn.g{background:#128C4A;color:#fff}.btn.g:disabled{opacity:.5}
+.btn.l{background:#f5f5f7}
+.btn.r{background:#fff;color:#e5484d;box-shadow:inset 0 0 0 1.5px #f3c0c1}
+.link{font-size:14px;font-weight:700;color:#6e6e73;text-align:center;padding:8px;min-height:44px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act{background:#f5f5f7;border-radius:18px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;font-weight:700;color:#1d1d1f;text-decoration:none}
+.act b{font-size:18px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translateX(-50%);background:#1d1d1f;color:#fff;font-weight:700;font-size:14px;padding:12px 18px;border-radius:999px;z-index:20;display:none;max-width:90vw}
+.login{flex:1;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 40px) 28px 40px;gap:24px;max-width:460px;margin:0 auto;width:100%}
+.card{background:#fff;border:1px solid #ececec;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.kv{display:flex;justify-content:space-between;font-size:15px;padding:6px 0;border-bottom:1px solid #f2f2f2}
+.kv:last-child{border:0}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="empty">Duke u hapur…</div></div>
+<div id="ov"><div class="dim" id="dim"></div><div class="sheet"><div id="sheet"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var LOGO='<img src="/favicon.svg" width="34" height="34" alt="">';
+var WD=['e diel','e hënë','e martë','e mërkurë','e enjte','e premte','e shtunë'];
+var WDS=['Die','Hën','Mar','Mër','Enj','Pre','Sht'];
+var MON=['janar','shkurt','mars','prill','maj','qershor','korrik','gusht','shtator','tetor','nëntor','dhjetor'];
+var SRC={shoku:'Shoku',telefon:'Telefon',ti:'Ti'};
+var slug=(location.pathname.split('/').filter(Boolean)[0]||'').toLowerCase();
+var app=document.getElementById('app'), ov=document.getElementById('ov'), sheet=document.getElementById('sheet');
+var sb, biz, services=[], hours=[], appts=[], blocks=[], sel=startOfDay(new Date()), tab='cal';
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function startOfDay(d){ var x=new Date(d); x.setHours(0,0,0,0); return x; }
+function addDays(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function same(a,b){ return a.toDateString()===b.toDateString(); }
+function hm(d){ return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); }
+function atTime(day,t){ var p=String(t).split(':'); var d=new Date(day); d.setHours(+p[0],+p[1],0,0); return d; }
+function dayTitle(d){ var t=startOfDay(new Date()); var pre=same(d,t)?'Sot, ':(same(d,addDays(t,1))?'Nesër, ':WD[d.getDay()].replace('e ','').replace(/^./,function(c){return c.toUpperCase();})+', '); return pre+d.getDate()+' '+MON[d.getMonth()]; }
+function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(function(){t.style.display='none';},2600); }
+function openSheet(html){ sheet.innerHTML='<span class="grab"></span>'+html; ov.className='open'; }
+function closeSheet(){ ov.className=''; sheet.innerHTML=''; }
+document.getElementById('dim').onclick=closeSheet;
+
+function start(){
+  if(!slug){ app.innerHTML='<div class="empty">Hape linkun e biznesit tënd, p.sh. shoku.al/berberi-arti</div>'; return; }
+  fetch('/api/config').then(function(r){return r.json();}).then(function(c){
+    if(!c.url||!c.anonKey||!window.supabase){ app.innerHTML='<div class="empty">Paneli nuk është konfiguruar ende.</div>'; return; }
+    sb=window.supabase.createClient(c.url,c.anonKey,{auth:{persistSession:true,detectSessionInUrl:true}});
+    sb.auth.getSession().then(function(r){ if(r.data.session) loadBiz(); else login(); });
+    sb.auth.onAuthStateChange(function(ev){ if(ev==='SIGNED_IN'&&!biz) loadBiz(); });
+  }).catch(function(){ app.innerHTML='<div class="empty">S\'u lidh dot. Provo përsëri.</div>'; });
+}
+
+function login(){
+  sb.rpc('public_business',{p_slug:slug}).then(function(r){
+    var name=r.data&&r.data[0]&&r.data[0].name;
+    if(!name){ app.innerHTML='<div class="login"><div>'+LOGO+'</div><h1 class="h1">Ky biznes nuk u gjet.</h1><p class="muted">Kontrollo linkun ose na shkruaj në WhatsApp.</p></div>'; return; }
+    app.innerHTML='<div class="login"><div style="display:flex;align-items:center;gap:10px">'+LOGO+'<b style="font-size:22px;letter-spacing:-0.03em">shoku</b></div>'+
+      '<div style="display:flex;flex-direction:column;gap:10px;margin-top:24px"><h1 style="font-size:32px;font-weight:800;letter-spacing:-0.03em;line-height:1.1">Mirë se erdhe,<br><span style="color:#128C4A">'+esc(name)+'</span></h1>'+
+      '<p class="muted" style="font-size:16px;line-height:1.45">Shkruaj emailin tënd. Të dërgojmë një link për t\'u futur.</p></div>'+
+      '<form id="lf" style="display:flex;flex-direction:column;gap:12px"><input class="inp" id="em" type="email" autocomplete="email" inputmode="email" placeholder="emaili@yt.com" required><button class="btn g" id="lb">Më dërgo linkun</button></form>'+
+      '<p class="muted" style="font-size:13px">Telefoni të mban mend. Herën tjetër hapet direkt.</p>'+
+      '<p class="muted" style="margin-top:auto;font-size:12px;text-align:center">shoku.al/'+esc(slug)+'</p></div>';
+    document.getElementById('lf').onsubmit=function(e){ e.preventDefault(); var b=document.getElementById('lb'); b.disabled=true; b.textContent='Duke dërguar…';
+      sb.auth.signInWithOtp({email:document.getElementById('em').value.trim(),options:{emailRedirectTo:location.origin+'/'+slug}}).then(function(r){
+        if(r.error){ b.disabled=false; b.textContent='Më dërgo linkun'; toast('S\'u dërgua. Provo pas pak.'); return; }
+        app.querySelector('form').outerHTML='<div class="card"><b>Shiko emailin.</b><span class="muted" style="font-size:15px">Hape linkun që të dërguam, nga ky telefon.</span></div>';
+      }); };
+  });
+}
+
+function loadBiz(){
+  sb.from('businesses').select('*').eq('slug',slug).maybeSingle().then(function(r){
+    if(!r.data){ app.innerHTML='<div class="login"><div>'+LOGO+'</div><h1 class="h1">S\'ke qasje në këtë biznes.</h1><p class="muted">Je futur me një email tjetër.</p><button class="btn l" id="lo">Dil</button></div>';
+      document.getElementById('lo').onclick=function(){ sb.auth.signOut().then(function(){ location.reload(); }); }; return; }
+    biz=r.data;
+    Promise.all([
+      sb.from('services').select('*').eq('business_id',biz.id).eq('active',true).order('sort'),
+      sb.from('opening_hours').select('*').eq('business_id',biz.id)
+    ]).then(function(x){ services=x[0].data||[]; hours=x[1].data||[]; loadDay(); });
+  });
+}
+
+function loadDay(){
+  var from=startOfDay(sel), to=addDays(from,1);
+  Promise.all([
+    sb.from('appointments').select('*').eq('business_id',biz.id).in('status',['booked','done']).gte('starts_at',from.toISOString()).lt('starts_at',to.toISOString()).order('starts_at'),
+    sb.from('blocks').select('*').eq('business_id',biz.id).lt('starts_at',to.toISOString()).gt('ends_at',from.toISOString())
+  ]).then(function(x){ appts=x[0].data||[]; blocks=x[1].data||[]; render(); });
+}
+
+function daySlots(day){
+  var step=biz.slot_minutes||30, out=[];
+  hours.filter(function(h){return h.weekday===day.getDay();}).forEach(function(h){
+    var t=atTime(day,h.opens), end=atTime(day,h.closes), bs=h.break_start&&atTime(day,h.break_start), be=h.break_end&&atTime(day,h.break_end);
+    for(;t<end;t=new Date(t.getTime()+step*60000)){
+      if(bs&&be&&t>=bs&&t<be){ if(+t===+bs) out.push({t:new Date(t),brk:true,label:'Pushim'}); continue; }
+      out.push({t:new Date(t)});
+    }
+  });
+  return out;
+}
+function apptAt(t,step){ return appts.find(function(a){ var s=new Date(a.starts_at); return s>=t&&s<new Date(t.getTime()+step*60000); }); }
+function covered(t){ return appts.some(function(a){ var s=new Date(a.starts_at), e=new Date(a.ends_at); return s<t&&e>t; }); }
+function blockAt(t,step){ var e=new Date(t.getTime()+step*60000); return blocks.find(function(b){ return new Date(b.starts_at)<e&&new Date(b.ends_at)>t; }); }
+function freeTimes(day){ var step=biz.slot_minutes||30, now=new Date(); return daySlots(day).filter(function(s){ return !s.brk&&s.t>now&&!apptAt(s.t,step)&&!covered(s.t)&&!blockAt(s.t,step); }).map(function(s){return s.t;}); }
+function svc(id){ return services.find(function(s){return s.id===id;}); }
+
+function render(){
+  var today=startOfDay(new Date()), step=biz.slot_minutes||30, now=new Date();
+  var strip=''; for(var i=0;i<7;i++){ var d=addDays(today,i); var closed=!hours.some(function(h){return h.weekday===d.getDay();});
+    strip+='<button class="day'+(same(d,sel)?' sel':'')+(closed?' closed':'')+'" data-d="'+i+'"><span>'+(i===0?'Sot':WDS[d.getDay()])+'</span><b>'+d.getDate()+'</b></button>'; }
+  var slots=daySlots(sel), body='', nowDone=!same(sel,today), booked=appts.filter(function(a){return a.status==='booked';}).length, fromShoku=appts.filter(function(a){return a.source==='shoku';}).length, free=freeTimes(sel).length;
+  if(!slots.length) body='<div class="empty">Këtë ditë biznesi është mbyllur.</div>';
+  slots.forEach(function(s){
+    if(!nowDone&&s.t>now){ nowDone=true; body+='<div class="now"><span>'+hm(now)+'</span><i></i></div>'; }
+    if(s.brk){ body+='<div class="row"><span class="tm">'+hm(s.t)+'</span><div class="slot bl">Pushim</div></div>'; return; }
+    var a=apptAt(s.t,step);
+    if(a){ var sv=svc(a.service_id); body+='<div class="row"><span class="tm">'+hm(new Date(a.starts_at))+'</span><button class="slot bk'+(a.status==='done'?' done':'')+'" data-a="'+a.id+'"><span style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:16px">'+esc(a.customer_name||'Klient')+'</b><span class="tag t-'+a.source+'">'+(a.status==='done'?'Erdhi ✓':SRC[a.source])+'</span></span><span class="muted" style="font-size:13px">'+esc(sv?sv.name:'')+'</span></button></div>'; return; }
+    if(covered(s.t)) return;
+    var b=blockAt(s.t,step);
+    if(b){ body+='<div class="row"><span class="tm">'+hm(s.t)+'</span><button class="slot bl" data-b="'+b.id+'">'+esc(b.reason||'E bllokuar')+'</button></div>'; return; }
+    if(s.t<now) return;
+    body+='<div class="row"><span class="tm">'+hm(s.t)+'</span><button class="slot fr" data-f="'+s.t.toISOString()+'"><span>E lirë</span><span style="font-size:22px;line-height:1">+</span></button></div>';
+  });
+  if(!nowDone&&slots.length) body+='<div class="now"><span>'+hm(now)+'</span><i></i></div>';
+  var on=biz.shoku_active;
+  app.innerHTML='<div class="top"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><p class="muted" style="font-size:13px;font-weight:600">'+esc(biz.name)+'</p><h1 class="h1">'+dayTitle(sel)+'</h1></div>'+
+    '<button class="pill '+(on?'on':'off')+'" id="tog"><i></i>'+(on?'Shoku online':'Shoku në pushim')+'</button></div>'+
+    '<div class="days">'+strip+'</div><p class="muted" style="font-size:13px"><b style="color:#1d1d1f">'+booked+' termine</b> · '+free+' orë të lira'+(fromShoku?' · '+fromShoku+' nga Shoku':'')+'</p></div>'+
+    '<div class="list">'+body+'</div>'+
+    '<button class="fab" id="fab"><b style="font-size:22px">+</b> Termin</button>'+tabs();
+  bind();
+}
+function tabs(){ return '<nav class="tabs"><div><button class="tab'+(tab==='cal'?' sel':'')+'" data-t="cal"><i></i>Kalendari</button><button class="tab'+(tab==='chat'?' sel':'')+'" data-t="chat"><i></i>Bisedat</button><button class="tab'+(tab==='biz'?' sel':'')+'" data-t="biz"><i></i>Biznesi</button></div></nav>'; }
+function bindTabs(){ app.querySelectorAll('[data-t]').forEach(function(b){ b.onclick=function(){ tab=b.dataset.t; if(tab==='cal') render(); else if(tab==='chat') renderChat(); else renderBiz(); }; }); }
+function bind(){
+  bindTabs();
+  app.querySelectorAll('[data-d]').forEach(function(b){ b.onclick=function(){ sel=addDays(startOfDay(new Date()),+b.dataset.d); loadDay(); }; });
+  app.querySelectorAll('[data-f]').forEach(function(b){ b.onclick=function(){ addSheet(new Date(b.dataset.f)); }; });
+  app.querySelectorAll('[data-a]').forEach(function(b){ b.onclick=function(){ apptSheet(appts.find(function(a){return a.id===b.dataset.a;})); }; });
+  app.querySelectorAll('[data-b]').forEach(function(b){ b.onclick=function(){ if(confirm('Ta hap këtë orë?')) sb.from('blocks').delete().eq('id',b.dataset.b).then(function(r){ if(r.error) toast('S\'u ndryshua.'); loadDay(); }); }; });
+  document.getElementById('fab').onclick=function(){ addSheet(null); };
+  document.getElementById('tog').onclick=function(){ var v=!biz.shoku_active; sb.from('businesses').update({shoku_active:v}).eq('id',biz.id).then(function(r){ if(r.error){toast('S\'u ndryshua.');return;} biz.shoku_active=v; toast(v?'Shoku është online.':'Shoku është në pushim.'); render(); }); };
+}
+
+function addSheet(t){
+  var times=freeTimes(sel); if(t&&!times.some(function(x){return +x===+t;})) times.unshift(t);
+  if(!times.length){ toast('S\'ka orë të lira këtë ditë.'); return; }
+  var st={t:t||times[0], s:services[0]&&services[0].id};
+  openSheet('<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:24px;font-weight:800;letter-spacing:-0.02em">Termin i ri</h3><span class="muted" style="font-size:14px;font-weight:700">'+dayTitle(sel)+'</span></div>'+
+    '<div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Ora</span><div class="chips" id="tc">'+times.map(function(x){return '<button class="chip'+(+x===+st.t?' sel':'')+'" data-x="'+x.toISOString()+'">'+hm(x)+'</button>';}).join('')+'</div></div>'+
+    (services.length?'<div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Shërbimi</span><div class="chips" id="sc">'+services.map(function(s){return '<button class="chip'+(s.id===st.s?' sel':'')+'" data-s="'+s.id+'">'+esc(s.name)+'</button>';}).join('')+'</div></div>':'')+
+    '<div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Klienti</span><input class="inp" id="nm" placeholder="Emri" autocomplete="off"><input class="inp" id="ph" placeholder="Telefoni (opsional)" inputmode="tel" autocomplete="off"><span class="muted" style="font-size:12px">Me numër, Shoku i dërgon kujtesë vetë.</span></div>'+
+    '<div class="chips"><button class="chip sel" data-src="ti">E shënova unë</button><button class="chip" data-src="telefon">Më thirri në telefon</button></div>'+
+    '<button class="btn g" id="sv">Shëno terminin</button><button class="link" id="blk">ose blloko këtë orë</button>');
+  var src='ti';
+  sheet.querySelectorAll('[data-x]').forEach(function(b){ b.onclick=function(){ st.t=new Date(b.dataset.x); sheet.querySelectorAll('[data-x]').forEach(function(c){c.classList.toggle('sel',c===b);}); }; });
+  sheet.querySelectorAll('[data-s]').forEach(function(b){ b.onclick=function(){ st.s=b.dataset.s; sheet.querySelectorAll('[data-s]').forEach(function(c){c.classList.toggle('sel',c===b);}); }; });
+  sheet.querySelectorAll('[data-src]').forEach(function(b){ b.onclick=function(){ src=b.dataset.src; sheet.querySelectorAll('[data-src]').forEach(function(c){c.classList.toggle('sel',c===b);}); }; });
+  document.getElementById('blk').onclick=function(){ var e=new Date(st.t.getTime()+(biz.slot_minutes||30)*60000);
+    sb.from('blocks').insert({business_id:biz.id,starts_at:st.t.toISOString(),ends_at:e.toISOString(),reason:'E bllokuar'}).then(function(r){ if(r.error){toast('S\'u bllokua.');return;} closeSheet(); toast('Ora u bllokua.'); loadDay(); }); };
+  document.getElementById('sv').onclick=function(){
+    var btn=this, name=document.getElementById('nm').value.trim(), phone=document.getElementById('ph').value.replace(/[^\d+]/g,'');
+    if(!name){ document.getElementById('nm').focus(); toast('Shkruaje emrin e klientit.'); return; }
+    var sv=svc(st.s), dur=(sv&&sv.duration_min)||biz.slot_minutes||30, end=new Date(st.t.getTime()+dur*60000);
+    btn.disabled=true;
+    var cust=phone? sb.from('customers').upsert({business_id:biz.id,phone:phone,name:name},{onConflict:'business_id,phone'}).select('id').single() : Promise.resolve({data:null});
+    cust.then(function(c){
+      return sb.from('appointments').insert({business_id:biz.id,customer_id:c.data&&c.data.id,customer_name:name,service_id:st.s||null,starts_at:st.t.toISOString(),ends_at:end.toISOString(),source:src});
+    }).then(function(r){
+      btn.disabled=false;
+      if(r.error){ var busy=r.error.code==='23P01'||/excl|conflict|overlap/i.test(r.error.message||''); if(busy) closeSheet(); toast(busy?'Kjo orë sapo u zë. Zgjidh një tjetër.':'S\'u ruajt. Provo përsëri.'); loadDay(); return; }
+      closeSheet(); toast('U shënua: '+hm(st.t)+', '+name+'.'); loadDay();
+    });
+  };
+}
+
+function apptSheet(a){
+  if(!a) return; var sv=svc(a.service_id), s=new Date(a.starts_at), ini=(a.customer_name||'K').split(/\s+/).map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();
+  var phoneP=a.customer_id? sb.from('customers').select('phone').eq('id',a.customer_id).maybeSingle() : Promise.resolve({data:null});
+  phoneP.then(function(p){
+    var ph=p.data&&p.data.phone, wa=ph?ph.replace(/[^\d]/g,''):'';
+    openSheet('<div style="display:flex;align-items:center;gap:14px"><span style="width:56px;height:56px;border-radius:50%;background:#E9F9EF;color:#0d6e3a;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center">'+esc(ini)+'</span><div><h3 style="font-size:24px;font-weight:800;letter-spacing:-0.02em">'+esc(a.customer_name||'Klient')+'</h3><p class="muted" style="font-size:15px">'+dayTitle(s)+' në '+hm(s)+(sv?' · '+esc(sv.name):'')+'</p></div></div>'+
+      '<div style="background:'+(a.source==='shoku'?'#E9F9EF;color:#0d6e3a':'#f5f5f7;color:#6e6e73')+';border-radius:16px;padding:12px 14px;font-size:14px;font-weight:600">'+(a.source==='shoku'?'Rezervuar nga Shoku në WhatsApp':a.source==='telefon'?'Rezervuar me telefon':'E shënove ti')+(a.reminder_sent_at?' · kujtesa u dërgua':'')+'</div>'+
+      '<div class="grid2">'+(wa?'<a class="act" href="https://wa.me/'+wa+'" target="_blank" rel="noopener"><b>💬</b>WhatsApp</a><a class="act" href="tel:'+esc(ph)+'"><b>📞</b>Thirr</a>':'')+
+      '<button class="act" id="mv"><b>↔</b>Lëvize</button><button class="act" id="dn"><b>✓</b>'+(a.status==='done'?'Nuk erdhi':'Erdhi')+'</button></div>'+
+      '<button class="btn r" id="cn">Anulo terminin</button>');
+    document.getElementById('dn').onclick=function(){ sb.from('appointments').update({status:a.status==='done'?'booked':'done'}).eq('id',a.id).then(function(r){ if(r.error){toast('S\'u ndryshua.');return;} closeSheet(); loadDay(); }); };
+    document.getElementById('cn').onclick=function(){ if(!confirm('Ta anulosh terminin e '+(a.customer_name||'klientit')+'?')) return; sb.from('appointments').update({status:'cancelled'}).eq('id',a.id).then(function(r){ if(r.error){toast('S\'u anulua.');return;} closeSheet(); toast('Termini u anulua.'); loadDay(); }); };
+    document.getElementById('mv').onclick=function(){ moveSheet(a); };
+  });
+}
+function moveSheet(a){
+  var times=freeTimes(sel), dur=new Date(a.ends_at)-new Date(a.starts_at);
+  if(!times.length){ toast('S\'ka orë të tjera të lira sot.'); return; }
+  openSheet('<h3 style="font-size:24px;font-weight:800;letter-spacing:-0.02em">Lëvize te</h3><div class="chips">'+times.map(function(x){return '<button class="chip" data-x="'+x.toISOString()+'">'+hm(x)+'</button>';}).join('')+'</div><span class="muted" style="font-size:13px">Për një ditë tjetër, zgjidhe ditën lart dhe shëno termin të ri.</span>');
+  sheet.querySelectorAll('[data-x]').forEach(function(b){ b.onclick=function(){ var t=new Date(b.dataset.x);
+    sb.from('appointments').update({starts_at:t.toISOString(),ends_at:new Date(t.getTime()+dur).toISOString(),reminder_sent_at:null}).eq('id',a.id).then(function(r){ if(r.error){toast('Kjo orë sapo u zë.');loadDay();return;} closeSheet(); toast('U lëviz në '+hm(t)+'.'); loadDay(); }); }; });
+}
+
+function renderChat(){
+  app.innerHTML='<div class="top"><p class="muted" style="font-size:13px;font-weight:600">'+esc(biz.name)+'</p><h1 class="h1">Bisedat</h1></div><div class="list"><div class="empty">Këtu do t\'i shohësh bisedat e Shokut me klientët, sapo të lidhet WhatsApp-i i biznesit.</div></div>'+tabs();
+  bindTabs();
+}
+function renderBiz(){
+  var byDay={}; hours.forEach(function(h){ byDay[h.weekday]=String(h.opens).slice(0,5)+'–'+String(h.closes).slice(0,5); });
+  app.innerHTML='<div class="top"><p class="muted" style="font-size:13px;font-weight:600">shoku.al/'+esc(slug)+'</p><h1 class="h1">'+esc(biz.name)+'</h1></div><div class="list">'+
+    '<span class="lbl">Shërbimet</span><div class="card">'+(services.map(function(s){return '<div class="kv"><span>'+esc(s.name)+'</span><b>'+(s.price!=null?(+s.price)+'€':'')+'</b></div>';}).join('')||'<span class="muted">Ende pa shërbime.</span>')+'</div>'+
+    '<span class="lbl" style="margin-top:10px">Orari</span><div class="card">'+[1,2,3,4,5,6,0].map(function(d){return '<div class="kv"><span>'+WD[d].replace('e ','').replace(/^./,function(c){return c.toUpperCase();})+'</span><b>'+(byDay[d]||'Mbyllur')+'</b></div>';}).join('')+'</div>'+
+    '<p class="muted" style="font-size:13px;margin-top:6px">Për të ndryshuar çmimet ose orarin, na shkruaj në WhatsApp. Së shpejti mund t\'i ndryshosh vetë këtu.</p>'+
+    '<button class="btn l" id="lo" style="margin-top:12px">Dil nga paneli</button></div>'+tabs();
+  bindTabs();
+  document.getElementById('lo').onclick=function(){ sb.auth.signOut().then(function(){ location.reload(); }); };
+}
+
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&biz&&tab==='cal') loadDay(); });
+start();
+})();
+</script>
+</body>
+</html>

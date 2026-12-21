@@ -41,3 +41,7 @@
   from = "/kopshte"
   to = "/"
   status = 301
+[[redirects]]
+  from = "/:slug"
+  to = "/panel.html"
+  status = 200
