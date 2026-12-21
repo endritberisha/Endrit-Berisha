@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provo Shokun – demo për berberë</title>
+<meta name="description" content="Provo vetë si u përgjigjet Shoku klientëve në WhatsApp: termine, çmime dhe orar.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff;font-family:'DM Sans',system-ui,-apple-system,sans-serif;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+a{color:#128C4A;text-decoration:none}a:hover{color:#0d6e3a}
+h1,h2,h3,p{margin:0}
+.pop{animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8696a0;animation:dot 1s ease-in-out infinite}
+@keyframes dot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-3px);opacity:1}}
+.chip{border:1px solid #b7e8c9;background:#fff;color:#0d6e3a;border-radius:999px;padding:8px 12px;font:600 13px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;min-height:36px}
+.chip:hover{background:#E9F9EF}
+@media (prefers-reduced-motion: reduce){.pop,.dot{animation:none}}
+@media (max-width:720px){.nl{display:none !important}.sec{padding:40px 16px 64px !important}}
+</style>
+</head>
+<body>
+<header style="position:sticky;top:0;z-index:10;background:rgba(255,255,255,0.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid #ececec">
+<nav style="max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+<a href="/" aria-label="Shoku, kryefaqja" style="display:flex;align-items:center;gap:10px"><svg style="display:block" width="137" height="32" viewBox="0 0 137 32" role="img" aria-label="Shoku"><rect width="32" height="32" rx="8.32" fill="#0b3d22"/><path d="M8.2128 18.559359999999998H12.89504Q12.9744 19.0752 13.40096 19.46208Q13.82752 19.848959999999998 14.561599999999999 20.05728Q15.295679999999999 20.2656 16.28768 20.2656Q17.65664 20.2656 18.420479999999998 19.948159999999998Q19.18432 19.630719999999997 19.18432 18.976Q19.18432 18.519679999999997 18.74784 18.232Q18.31136 17.944319999999998 17.02176 17.845119999999998L14.40288 17.62688Q11.1888 17.388799999999996 9.750399999999999 16.228159999999995Q8.312 15.067519999999998 8.312 13.103359999999999Q8.312 11.496319999999997 9.24448 10.415039999999998Q10.17696 9.333759999999998 11.843519999999998 8.778239999999997Q13.510079999999999 8.222719999999997 15.77184 8.222719999999997Q17.95424 8.222719999999997 19.65056 8.837759999999998Q21.34688 9.452799999999998 22.348799999999997 10.573759999999998Q23.35072 11.694719999999998 23.44992 13.182719999999998H18.76768Q18.688319999999997 12.746239999999998 18.321279999999998 12.418879999999998Q17.95424 12.091519999999997 17.27968 11.912959999999998Q16.60512 11.734399999999997 15.67264 11.734399999999997Q14.44256 11.734399999999997 13.718399999999999 12.031999999999996Q12.99424 12.329599999999997 12.99424 12.924799999999998Q12.99424 13.361279999999997 13.4208 13.639039999999998Q13.847359999999998 13.916799999999999 14.99808 14.015999999999998L17.874879999999997 14.254079999999998Q20.0176 14.412799999999997 21.33696 14.918719999999997Q22.65632 15.424639999999998 23.25152 16.287679999999998Q23.846719999999998 17.15072 23.846719999999998 18.46016Q23.846719999999998 20.047359999999998 22.894399999999997 21.247679999999995Q21.942079999999997 22.447999999999997 20.22592 23.11264Q18.50976 23.777279999999998 16.20832 23.777279999999998Q13.847359999999998 23.777279999999998 12.06176 23.12256Q10.276159999999999 22.46784 9.26432 21.28736Q8.25248 20.106879999999997 8.2128 18.559359999999998Z" fill="#fff"/><circle cx="25.6" cy="6.4" r="3.52" fill="#25D366" stroke="#fff" stroke-width="1.44"/><path d="M57.48544 18.383680000000002Q57.48544 20.10592 56.42464 21.266560000000002Q55.363839999999996 22.427200000000003 53.42944 23.00128Q51.49504 23.575360000000003 48.84928 23.575360000000003Q46.12864 23.575360000000003 44.08192 22.9264Q42.035199999999996 22.277440000000002 40.86208 21.09184Q39.68896 19.90624 39.61408 18.33376H45.42976Q45.57952 18.83296 46.05376 19.19488Q46.528 19.556800000000003 47.30176 19.731520000000003Q48.07552 19.90624 49.1488 19.90624Q50.49664 19.90624 51.208 19.66912Q51.91936 19.432000000000002 51.91936 18.95776Q51.91936 18.533440000000002 51.35776 18.33376Q50.79616 18.13408 49.47328 18.034240000000004L47.05216 17.859520000000003Q44.43136 17.684800000000003 42.88384 17.11072Q41.33632 16.536640000000002 40.6624 15.588160000000002Q39.988479999999996 14.639680000000002 39.988479999999996 13.341760000000003Q39.988479999999996 11.694400000000002 41.0368 10.596160000000001Q42.085119999999996 9.497920000000002 43.9696 8.961280000000002Q45.854079999999996 8.424640000000002 48.35008 8.424640000000002Q50.82112 8.424640000000002 52.74304 9.048640000000002Q54.66496 9.672640000000001 55.825599999999994 10.795840000000002Q56.986239999999995 11.919040000000003 57.185919999999996 13.416640000000003H51.370239999999995Q51.24544 12.967360000000003 50.84608 12.630400000000002Q50.44672 12.293440000000002 49.772800000000004 12.093760000000003Q49.09888 11.894080000000002 48.10048 11.894080000000002Q46.82752 11.894080000000002 46.20352 12.131200000000003Q45.57952 12.368320000000002 45.57952 12.817600000000002Q45.57952 13.216960000000002 45.9664 13.416640000000001Q46.35328 13.616320000000002 47.426559999999995 13.691200000000002L50.67136 13.915840000000003Q53.242239999999995 14.065600000000002 54.73984 14.627200000000002Q56.23744 15.188800000000002 56.86144 16.1248Q57.48544 17.0608 57.48544 18.383680000000002ZM58.733439999999995 3.931840000000001H64.44928V23.151040000000002H58.733439999999995ZM69.56608 8.424640000000002Q71.63776 8.424640000000002 73.09791999999999 9.248320000000003Q74.55807999999999 10.072000000000003 75.33184 11.582080000000001Q76.1056 13.092160000000002 76.1056 15.113920000000002V23.151040000000002H70.38976V15.937600000000002Q70.38976 14.539840000000002 69.65343999999999 13.791040000000002Q68.91712 13.042240000000001 67.54432 13.042240000000001Q66.59584 13.042240000000001 65.89695999999999 13.441600000000001Q65.19807999999999 13.840960000000003 64.82368 14.564800000000002Q64.44928 15.288640000000001 64.44928 16.312L62.727039999999995 15.413440000000001Q63.05152 13.092160000000002 64.03744 11.544640000000001Q65.02336 9.997120000000002 66.44608 9.210880000000003Q67.8688 8.424640000000002 69.56608 8.424640000000002ZM86.46399999999998 23.575360000000003Q83.69344 23.575360000000003 81.5968 22.626880000000003Q79.50016 21.678400000000003 78.32703999999998 19.96864Q77.15391999999999 18.25888 77.15391999999999 16.012480000000004Q77.15391999999999 13.716160000000002 78.32703999999998 12.006400000000003Q79.50016 10.296640000000002 81.5968 9.360640000000002Q83.69344 8.424640000000002 86.48895999999999 8.424640000000002Q89.25952 8.424640000000002 91.35615999999999 9.360640000000002Q93.4528 10.296640000000002 94.61344 12.006400000000003Q95.77408 13.716160000000002 95.77408 16.012480000000004Q95.77408 18.25888 94.61344 19.96864Q93.4528 21.678400000000003 91.35615999999999 22.626880000000003Q89.25952 23.575360000000003 86.46399999999998 23.575360000000003ZM86.48895999999999 19.382080000000002Q87.61215999999999 19.382080000000002 88.39839999999998 18.98272Q89.18463999999999 18.583360000000003 89.59647999999999 17.82208Q90.00831999999998 17.0608 90.00831999999998 16.012480000000004Q90.00831999999998 14.939200000000001 89.59647999999999 14.177920000000002Q89.18463999999999 13.416640000000003 88.39839999999998 13.017280000000003Q87.61215999999999 12.617920000000002 86.48895999999999 12.617920000000002Q85.36576 12.617920000000002 84.56703999999999 13.017280000000003Q83.76831999999999 13.416640000000003 83.35647999999999 14.177920000000002Q82.94463999999999 14.939200000000001 82.94463999999999 15.987520000000002Q82.94463999999999 17.0608 83.35647999999999 17.82208Q83.76831999999999 18.583360000000003 84.56703999999999 18.98272Q85.36576 19.382080000000002 86.48895999999999 19.382080000000002ZM102.73791999999999 18.658240000000003 101.19039999999998 18.13408 108.72831999999998 8.848960000000002H114.61887999999999L102.11391999999998 23.151040000000002H97.02207999999999V3.931840000000001H102.73791999999999ZM104.65983999999999 16.21216 109.02783999999998 13.291840000000002 114.99327999999998 23.151040000000002H108.60351999999999ZM121.50783999999999 23.550400000000003Q119.51104 23.550400000000003 118.07584 22.72672Q116.64063999999999 21.90304 115.89183999999999 20.392960000000002Q115.14303999999998 18.88288 115.14303999999998 16.88608V8.848960000000002H120.85887999999998V16.062400000000004Q120.85887999999998 17.435200000000002 121.55775999999999 18.184Q122.25663999999999 18.9328 123.52959999999999 18.9328Q124.50303999999998 18.9328 125.15199999999999 18.5584Q125.80095999999999 18.184 126.13791999999998 17.460160000000002Q126.47487999999998 16.736320000000003 126.47487999999998 15.688000000000002L128.19711999999998 16.586560000000002Q127.89759999999998 18.85792 126.92415999999999 20.417920000000002Q125.95071999999999 21.97792 124.56544 22.764160000000004Q123.18015999999999 23.550400000000003 121.50783999999999 23.550400000000003ZM127.42335999999999 23.151040000000002 126.47487999999998 17.23552V8.848960000000002H132.19072V18.10912L133.16415999999998 23.151040000000002Z" fill="#0b3d22"/></svg><span class="nl" style="font-size:15px;color:#6e6e73;font-weight:500">demo</span></a>
+<a href="/" style="font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center">← Kthehu</a>
+</nav>
+</header>
+<section class="sec" style="max-width:1120px;margin:0 auto;padding:56px 20px 96px;display:flex;flex-direction:column;gap:36px">
+<div style="display:flex;flex-direction:column;gap:14px;max-width:700px">
+<h1 style="font-size:clamp(34px,5vw,56px);letter-spacing:-0.04em;font-weight:800;line-height:1.05">Provo <span style="color:#128C4A">Shokun</span> si klient.</h1>
+<p style="font-size:19px;line-height:1.5;color:#6e6e73">Shkruaji "Berberit" si do t'i shkruaje në WhatsApp, ose prek një pyetje. Termine ka për gjithë javën. Shoku i rregullon, ti vetëm shiko kalendarin.</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+<div style="flex:0 1 340px;display:flex;justify-content:center;margin:0 auto"><div style="position:relative;width:340px;max-width:100%;height:640px;border-radius:54px;background:#1d1d1f;padding:10px;box-sizing:border-box;box-shadow:0 0 0 2px #3a3a3c,0 40px 80px rgba(0,0,0,0.18)">
+<div style="position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:#EFEAE2;display:flex;flex-direction:column">
+<span style="position:absolute;top:10px;left:50%;transform:translateX(-50%);width:92px;height:26px;border-radius:20px;background:#000;z-index:2"></span>
+<div style="background:#008069;color:#fff;padding:46px 14px 10px;display:flex;align-items:center;gap:10px;flex:none">
+<span style="width:34px;height:34px;border-radius:50%;background:#DFF7E8;color:#0b3d22;display:flex;align-items:center;justify-content:center;font-weight:700">B</span>
+<div style="display:flex;flex-direction:column"><span style="font-weight:600;font-size:15px">Berberi Demo</span><span style="font-size:11px;opacity:0.85"><span id="st">online</span></span></div>
+</div>
+<div id="scroll" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column-reverse;background-image:radial-gradient(rgba(0,0,0,0.05) 1px,transparent 1px);background-size:14px 14px"><div id="msgs" style="padding:12px 10px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4"></div></div>
+<div id="chips" style="display:flex;gap:6px;overflow-x:auto;padding:8px 10px 2px;flex:none"></div>
+<form id="f" style="padding:8px 8px 20px;display:flex;align-items:center;gap:6px;flex:none;margin:0">
+<label style="flex:1;min-width:0"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Mesazhi yt</span><input id="in" type="text" autocomplete="off" placeholder="Shkruaj si klient…" style="width:100%;box-sizing:border-box;border:none;outline:none;background:#fff;border-radius:22px;padding:11px 14px;font:16px 'DM Sans',sans-serif;color:#111b21"></label>
+<button type="submit" aria-label="Dërgo" style="width:42px;height:42px;border:none;border-radius:50%;background:#008069;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 20.5V14l9-2-9-2V3.5L22 12z"></path></svg></button>
+</form>
+<p id="left" style="display:none;margin:-14px 0 10px;text-align:center;font-size:11px;color:#54656f">Demo me AI · 5 mesazhe</p>
+</div>
+</div></div>
+<div style="flex:1 1 340px;min-width:0;background:#fff;border:1px solid #ececec;border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><p style="font-weight:800;font-size:18px">Kalendari i javës</p><button type="button" id="reset" style="border:1px solid #d2d2d7;background:#fff;border-radius:999px;padding:8px 14px;font:600 13px 'DM Sans',sans-serif;cursor:pointer;min-height:36px">Fillo nga e para</button></div>
+<div style="display:flex;gap:14px;font-size:12px;color:#6e6e73;flex-wrap:wrap"><span><span style="display:inline-block;width:10px;height:10px;border:1px dashed #0d6e3a;border-radius:3px;vertical-align:-1px"></span> E lirë</span><span><span style="display:inline-block;width:10px;height:10px;background:#e8e8ed;border-radius:3px;vertical-align:-1px"></span> E zënë</span><span><span style="display:inline-block;width:10px;height:10px;background:#128C4A;border-radius:3px;vertical-align:-1px"></span> Rezervimi yt</span></div>
+<div id="tabs" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px"></div><p id="dlabel" style="font-weight:700;font-size:15px"></p><div id="cal" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;font-size:13px"></div></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:#f5f5f7;border-radius:24px;padding:22px 26px">
+<p style="font-size:15px;line-height:1.5;color:#6e6e73;max-width:620px">Këtu flet AI-ja e vërtetë e <span style="color:#128C4A;font-weight:600">Shokut</span>, me një berber dhe çmime shembull. Në biznesin tënd, Shoku përdor çmimet dhe orarin tënd.</p>
+<a href="https://wa.me/38345595939?text=P%C3%ABrsh%C3%ABndetje%21%20E%20provova%20demon%20dhe%20dua%20Shokun%20p%C3%ABr%20berberin%20tim." target="_blank" rel="noopener" style="background:#128C4A;color:#fff;padding:0 24px;border-radius:999px;font-weight:700;min-height:50px;display:inline-flex;align-items:center">Dua Shokun për berberin tim</a>
+</div>
+</section>
+<script>var DEMO = (function(){
+  var SLOTS=[]; for(var h=9;h<19;h++){ ['00','30'].forEach(function(m){ var t=h+':'+m; if(t!=='13:00') SLOTS.push(t); }); }
+  // 14:00 and 14:30 are always busy; the rest varies by weekday so the week looks real
+  var PATTERN={1:['9:30','11:00','15:30','17:30'],2:['10:00','11:30','16:00','18:00'],3:['9:00','12:00','16:30','17:00'],4:['10:30','12:30','15:00','18:30'],5:['9:30','10:00','16:00','17:30','18:00'],6:['9:00','9:30','10:00','11:00','15:30','16:00']};
+  var PRICES={'qethje':5,'mjekër':3,'qethje dhe mjekër':8,'larje':2};
+  var WD=['e diel','e hënë','e martë','e mërkurë','e enjte','e premte','e shtunë'];
+  var WDLOC=['të dielën','të hënën','të martën','të mërkurën','të enjten','të premten','të shtunën'];
+  var MON=['janar','shkurt','mars','prill','maj','qershor','korrik','gusht','shtator','tetor','nëntor','dhjetor'];
+  var WDRX=[/\bdiel\w*/,/\bh[ae]ne\w*/,/\bmart[e]\w*/,/\bmerkur\w*/,/\benjt\w*/,/\bpremt\w*/,/\bshtun\w*/];
+  function norm(s){ return s.toLowerCase().replace(/ë/g,'e').replace(/ç/g,'c').replace(/[?!.,]/g,' ').replace(/\s+/g,' ').trim(); }
+  function mins(t){ var p=t.split(':'); return +p[0]*60+ +p[1]; }
+  function fmt(m){ return Math.floor(m/60)+':'+(m%60<10?'0':'')+(m%60); }
+  function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+  function newCtx(now){
+    now=now||new Date(); var days=[];
+    for(var i=0;i<7;i++){ var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i); days.push({key:'d'+i,offset:i,wd:d.getDay(),date:d.getDate(),mon:d.getMonth()}); }
+    return {busy:{}, mine:[], pending:{}, offered:[], days:days, nowMins:now.getHours()*60+now.getMinutes(), view:'d0'};
+  }
+  function day(ctx,k){ for(var i=0;i<ctx.days.length;i++) if(ctx.days[i].key===k) return ctx.days[i]; return null; }
+  function label(ctx,k){ var d=day(ctx,k); if(d.offset===0) return 'Sot'; if(d.offset===1) return 'Nesër'; return cap(WD[d.wd])+' '+d.date+' '+MON[d.mon]; }
+  function short(ctx,k){ var d=day(ctx,k); if(d.offset===0) return 'Sot'; if(d.offset===1) return 'Nesër'; return cap(WD[d.wd].replace('e ',''))+' '+d.date; }
+  function loc(ctx,k){ var d=day(ctx,k); if(d.offset===0) return 'Sot'; if(d.offset===1) return 'Nesër'; return cap(WDLOC[d.wd])+' ('+d.date+' '+MON[d.mon]+')'; }
+  function closed(ctx,k){ return day(ctx,k).wd===0; }
+  function busyOf(ctx,k){ if(!ctx.busy[k]){ var d=day(ctx,k); ctx.busy[k]=['14:00','14:30'].concat(PATTERN[d.wd]||[]); } return ctx.busy[k]; }
+  function past(ctx,k,t){ return day(ctx,k).offset===0 && mins(t)<=ctx.nowMins+15; }
+  function isFree(ctx,k,t){ return !closed(ctx,k) && SLOTS.indexOf(t)>=0 && busyOf(ctx,k).indexOf(t)<0 && !past(ctx,k,t); }
+  function parseDay(ctx,s){
+    if(/\bso[td]\b/.test(s)) return 'd0';
+    if(/\bnes[e]?r\w*/.test(s)) return 'd1';
+    if(/\bpasnes\w*|\bmbasnes\w*/.test(s)) return 'd2';
+    for(var w=0;w<7;w++){ if(WDRX[w].test(s)){ for(var i=0;i<ctx.days.length;i++) if(ctx.days[i].wd===w) return ctx.days[i].key; } }
+    return null;
+  }
+  function hour12(h){ return (h>=1&&h<=7)?h+12:h; }
+  function parseTime(s){
+    var m=s.match(/\b(\d{1,2})[:.](\d{2})\b/); if(m) return hour12(+m[1])*60+ +m[2];
+    m=s.match(/\b(\d{1,2}) e (gjys\w*)\b/); if(m) return hour12(+m[1])*60+30;
+    m=s.match(/\b(\d{1,2}) e (\d{2})\b/); if(m) return hour12(+m[1])*60+ +m[2];
+    m=s.match(/\b(?:n|ne|ora|oren|rreth)\s+(\d{1,2})\b/); if(m) return hour12(+m[1])*60;
+    m=s.match(/^(\d{1,2})$/); if(m) return hour12(+m[1])*60;
+    return null;
+  }
+  function parseService(s){
+    var q=/qeth|flok/.test(s), mj=/mjek|rroj|brad/.test(s), l=/\blar/.test(s);
+    if(q&&mj) return 'qethje dhe mjekër'; if(mj) return 'mjekër'; if(l) return 'larje'; if(q) return 'qethje'; if(/te dyja|dyjat|te dy\b/.test(s)) return 'qethje dhe mjekër'; return null;
+  }
+  function nearestFree(ctx,k,m){
+    var before=null, after=null;
+    for(var x=m-30;x>=mins(SLOTS[0]);x-=30){ var t=fmt(x); if(isFree(ctx,k,t)){ before=t; break; } }
+    for(var y=m+30;y<=mins(SLOTS[SLOTS.length-1]);y+=30){ var u=fmt(y); if(isFree(ctx,k,u)){ after=u; break; } }
+    return [before,after].filter(Boolean);
+  }
+  function firstFree(ctx,k,n){ var out=[]; for(var i=0;i<SLOTS.length&&out.length<n;i++){ if(isFree(ctx,k,SLOTS[i])) out.push(SLOTS[i]); } return out; }
+  function nextOpenDay(ctx,k){ var i=day(ctx,k).offset; for(var j=i+1;j<ctx.days.length;j++){ var kk=ctx.days[j].key; if(firstFree(ctx,kk,1).length) return kk; } return null; }
+  var DEFAULT_CHIPS=['A ka termin nesër?','Termin nesër në 14:40','Termin të shtunën','Sa kushton qethja?','Deri kur jeni hapur?'];
+  function book(ctx){
+    var p=ctx.pending, k=p.day; busyOf(ctx,k).push(p.time); ctx.mine.push(k+' '+p.time); ctx.view=k;
+    var txt='U bë! **'+loc(ctx,k)+' në '+p.time+'**, '+p.service+', **'+PRICES[p.service]+'€**. Të kujtoj një orë para.';
+    ctx.pending={}; ctx.offered=[];
+    return {text:txt, chips:['Sa kushton larja?','Termin të premten','Faleminderit!']};
+  }
+  function bold(list,sep){ return '**'+list.join('**'+(sep||' ose ')+'**')+'**'; }
+  function reply(ctx, raw){
+    var s=norm(raw), p=ctx.pending;
+    var dk=parseDay(ctx,s), time=parseTime(s), service=parseService(s);
+    if(time===null && ctx.offered.length){ if(/\b(e para|e pare|para)\b/.test(s)) time=mins(ctx.offered[0]); else if(/\b(e dyta|mbas|pas)\b/.test(s) && ctx.offered[1]) time=mins(ctx.offered[1]); }
+    var wantsBook=/termin|rezerv|vend|a ka |a keni|a ki |e lire|lir/.test(s)||time!==null||(p.time&&service);
+    var askPrice=/sa kushton|sa e ki|sa e keni|sa osht|sa eshte|cmim|qmim|sa bon|sa po/.test(s);
+    if(/^(pershendetje|tung|hi|hey|hello|mire dita|mirdita|selam|c ka|cka bone|si je)/.test(s) && !wantsBook && !askPrice)
+      return {text:'Përshëndetje! Si mund të të ndihmoj? Termin, çmime apo orar?', chips:DEFAULT_CHIPS};
+    if(/faleminderit|flm|rregull|shum mire|thx|thanks/.test(s) && !wantsBook)
+      return {text:'S\'ka përse! Shihemi në lokal.', chips:['A ka termin nesër?','Termin të shtunën']};
+    if(askPrice && time===null){
+      if(service) return {text:cap(service)+': **'+PRICES[service]+'€**. Do të rezervosh termin?', chips:['Po, nesër','Termin të premten']};
+      return {text:'Çmimet tona: qethje **5€**, mjekër **3€**, qethje dhe mjekër **8€**, larje **2€**.', chips:['A ka termin nesër?','Termin nesër në 14:40']};
+    }
+    if(/orar|hapur|hap |\bhap$|deri kur|mbyll|kur punoni/.test(s) && time===null && !dk)
+      return {text:'Jemi hapur nga e hëna deri të shtunën, **9:00–19:00**, me pushim 13:00–13:30. Të dielën jemi mbyllur.', chips:['A ka termin nesër?','Termin të shtunën']};
+    if(/ku jeni|adres|lokacion|ku gjendeni|ku e keni/.test(s))
+      return {text:'Jemi te **Rruga Demo 1, Prishtinë**. (Kjo është adresë demo.)', chips:['A ka termin nesër?','Sa kushton qethja?']};
+    if(/^po\b/.test(s) && !dk && time===null && !service && !p.day){ dk='d1'; wantsBook=true; }
+    if(/termin|rezerv/.test(s)){ ctx.pending={}; p=ctx.pending; ctx.offered=[]; }
+    if(wantsBook || dk || service){
+      if(dk) p.day=dk; if(service) p.service=service;
+      if(!p.day && time!==null) p.day='d0';
+      if(!p.day) return {text:'Për cilën ditë? Kemi termine gjatë gjithë javës.', chips:['Sot','Nesër','Të shtunën']};
+      ctx.view=p.day;
+      if(closed(ctx,p.day)){ var nx=nextOpenDay(ctx,p.day); var isToday=day(ctx,p.day).offset===0; p.day=null; return {text:(isToday?'Sot është e diel dhe jemi mbyllur.':'Të dielën jemi mbyllur.')+' Të gjej termin '+(nx?loc(ctx,nx).toLowerCase():'tjetër ditë')+'?', chips:nx?['Po, '+short(ctx,nx).toLowerCase(),'Nesër']:['Nesër']}; }
+      if(!firstFree(ctx,p.day,1).length){ var n2=nextOpenDay(ctx,p.day); var lb=loc(ctx,p.day); p.day=n2; ctx.view=n2||ctx.view; if(!n2) return {text:'Këtë javë jemi plot. Na shkruaj për javën tjetër.', chips:DEFAULT_CHIPS};
+        ctx.offered=firstFree(ctx,n2,2); return {text:lb+' nuk kemi më vende të lira. '+loc(ctx,n2)+' kemi në '+bold(ctx.offered)+'. Cilën e do?', chips:ctx.offered.slice()}; }
+      if(time!==null){
+        var r=Math.round(time/30)*30, t=fmt(r);
+        if(r<mins('9:00')||r>mins('18:30')){ ctx.offered=firstFree(ctx,p.day,2); return {text:'Jemi hapur 9:00–19:00. '+loc(ctx,p.day)+' kemi të lirë në '+bold(ctx.offered)+'. Cilën e do?', chips:ctx.offered.slice()}; }
+        if(t==='13:00'){ ctx.offered=nearestFree(ctx,p.day,r); return {text:'13:00–13:30 kemi pushim. Më afër kemi të lirë në '+bold(ctx.offered)+'. Cilën e do?', chips:ctx.offered.slice()}; }
+        if(past(ctx,p.day,t)){ ctx.offered=firstFree(ctx,p.day,2); return {text:'Ora '+t+' ka kaluar. Sot kemi ende të lirë në '+bold(ctx.offered)+'. Cilën e do?', chips:ctx.offered.slice()}; }
+        if(!isFree(ctx,p.day,t)){
+          ctx.offered=nearestFree(ctx,p.day,r);
+          var asked=fmt(time)!==t?(' (termini më i afërt me '+fmt(time)+')'):'';
+          return {text:loc(ctx,p.day)+' në **'+t+'**'+asked+' jemi të zënë. Më afër kemi të lirë në '+bold(ctx.offered)+'. Cilën e do?', chips:ctx.offered.slice()};
+        }
+        p.time=t; ctx.offered=[];
+      }
+      if(!p.time){ ctx.offered=firstFree(ctx,p.day,3); return {text:loc(ctx,p.day)+' kemi të lirë në '+bold(ctx.offered,', ')+' dhe më vonë. Cilën orë e do?', chips:ctx.offered.slice()}; }
+      if(!p.service) return {text:loc(ctx,p.day)+' në **'+p.time+'** është e lirë. Për çka? Qethje, mjekër, të dyja apo larje?', chips:['Qethje','Mjekër','Qethje dhe mjekër','Larje']};
+      return book(ctx);
+    }
+    return {text:'Në Shokun e vërtetë e kuptoj çdo pyetje. Këtu në demo, provo një nga këto:', chips:DEFAULT_CHIPS};
+  }
+  function parts(text){ var out=[]; text.split('**').forEach(function(seg,i){ if(seg) out.push({t:seg,b:i%2===1,n:i%2===0}); }); return out; }
+  function calendar(ctx,k){
+    if(closed(ctx,k)) return [{t:'',label:'E diel: mbyllur',kind:'pause'}];
+    var out=[];
+    SLOTS.forEach(function(t){
+      if(t==='13:30') out.push({t:'13:00',label:'Pushim',kind:'pause'});
+      var mine=ctx.mine.indexOf(k+' '+t)>=0, busy=busyOf(ctx,k).indexOf(t)>=0, gone=past(ctx,k,t);
+      out.push({t:t,label:mine?'Rezervimi yt':(busy?'E zënë':(gone?'Ka kaluar':'E lirë')),kind:mine?'mine':(busy||gone?'busy':'free')});
+    });
+    return out;
+  }
+  function tabs(ctx){ return ctx.days.map(function(d){ return {key:d.key,label:short(ctx,d.key),active:d.key===ctx.view,closed:d.wd===0,mine:ctx.mine.some(function(m){return m.indexOf(d.key+' ')===0;})}; }); }
+  function summary(ctx){
+    return ctx.days.map(function(d){
+      var k=d.key, name=(d.offset===0?'Sot, ':(d.offset===1?'Nesër, ':''))+WD[d.wd]+' '+d.date+' '+MON[d.mon];
+      if(closed(ctx,k)) return k+' = '+name+': MBYLLUR';
+      var free=SLOTS.filter(function(t){ return isFree(ctx,k,t); });
+      return k+' = '+name+': të lira '+(free.length?free.join(', '):'asnjë');
+    }).join('\n');
+  }
+  function applyBooking(ctx,k,t,svc){
+    if(!day(ctx,k)||!PRICES[svc]||!isFree(ctx,k,t)) return false;
+    busyOf(ctx,k).push(t); ctx.mine.push(k+' '+t); ctx.view=k; return true;
+  }
+  function restore(ctx,list){ (list||[]).forEach(function(b){ if(b&&day(ctx,b.day)&&SLOTS.indexOf(b.time)>=0&&busyOf(ctx,b.day).indexOf(b.time)<0){ busyOf(ctx,b.day).push(b.time); ctx.mine.push(b.day+' '+b.time); } }); }
+  function nearest(ctx,k,t){ return nearestFree(ctx,k,mins(t)); }
+  return {summary:summary, applyBooking:applyBooking, restore:restore, nearest:nearest, isFree:isFree, loc:loc, PRICES:PRICES, SLOTS:SLOTS, newCtx:newCtx, reply:reply, parts:parts, calendar:calendar, tabs:tabs, label:label, DEFAULT_CHIPS:DEFAULT_CHIPS};
+})();
+
+var STY={"free": "display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;border:1px dashed #b7e8c9;color:#0d6e3a;font-weight:600", "busy": "display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#f5f5f7;color:#86868b", "mine": "display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#128C4A;color:#fff;font-weight:700", "pause": "display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#fafafa;color:#86868b;font-style:italic"};
+var TABSTY={"a": "flex:none;border:none;border-radius:999px;padding:8px 12px;font:700 13px DM Sans,sans-serif;cursor:pointer;min-height:36px;background:#1d1d1f;color:#fff", "n": "flex:none;border:none;border-radius:999px;padding:8px 12px;font:600 13px DM Sans,sans-serif;cursor:pointer;min-height:36px;background:#f5f5f7;color:#1d1d1f", "c": "flex:none;border:none;border-radius:999px;padding:8px 12px;font:600 13px DM Sans,sans-serif;cursor:pointer;min-height:36px;background:#f5f5f7;color:#86868b"};
+(function(){
+  var WELCOME='Tung! Unë jam Shoku, asistenti i Berberit Demo. Si të ndihmoj: termin, çmime apo orar?';
+  var ctx, busy=false, t, gen=0, WA="https://wa.me/38345595939?text=P%C3%ABrsh%C3%ABndetje%21%20E%20provova%20demon%20dhe%20dua%20Shokun%20p%C3%ABr%20berberin%20tim.";
+  var M=document.getElementById('msgs'), C=document.getElementById('chips'), I=document.getElementById('in'), ST=document.getElementById('st');
+  function esc(s){ return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function add(me,text){ var d=document.createElement('div'); d.className='pop';
+    d.style.cssText=me?'align-self:flex-end;max-width:82%;background:#D9FDD3;padding:7px 10px;border-radius:12px 12px 3px 12px':'align-self:flex-start;max-width:86%;background:#fff;padding:7px 10px;border-radius:12px 12px 12px 3px';
+    d.innerHTML=me?esc(text):DEMO.parts(text).map(function(p){return p.b?'<b>'+esc(p.t)+'</b>':esc(p.t);}).join(''); M.appendChild(d); }
+  function chips(list){ C.innerHTML=''; list.forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=c; b.onclick=function(){ say(c); }; C.appendChild(b); }); }
+  function cal(){
+    var T=document.getElementById('tabs'); T.innerHTML='';
+    DEMO.tabs(ctx).forEach(function(d){ var b=document.createElement('button'); b.type='button'; b.textContent=d.label+(d.mine?' •':''); b.style.cssText=TABSTY[d.active?'a':(d.closed?'c':'n')]; b.onclick=function(){ ctx.view=d.key; cal(); }; T.appendChild(b); if(d.active){ setTimeout(function(){ T.scrollLeft=Math.max(0,b.offsetLeft-T.offsetLeft-40); },0); } });
+    document.getElementById('dlabel').textContent=DEMO.label(ctx,ctx.view);
+    document.getElementById('cal').innerHTML=DEMO.calendar(ctx,ctx.view).map(function(c){ return '<div style="'+STY[c.kind]+'"><span>'+c.t+'</span><span>'+c.label+'</span></div>'; }).join('');
+  }
+  var LIMIT=5, aiOn=true, hist=[], LS='shoku-demo-'+new Date().toDateString(), L=document.getElementById('left');
+  function used(){ try{ return +localStorage.getItem(LS)||0; }catch(e){ return 0; } }
+  function use(){ try{ localStorage.setItem(LS,used()+1); }catch(e){} }
+  function left(){ if(!aiOn){ L.style.display='none'; return; } var n=Math.max(0,LIMIT-used()); L.style.display='block'; L.textContent=n?('Demo me AI · '+n+' nga '+LIMIT+' mesazhe të mbetura'):'Demoja me AI përfundoi për sot'; }
+  function done(){ I.disabled=true; I.placeholder='Demoja përfundoi për sot'; chips([]);
+    var d=document.createElement('div'); d.className='pop'; d.style.cssText='align-self:center;max-width:92%;background:#fff;padding:10px 12px;border-radius:12px;text-align:center;font-size:13px';
+    d.innerHTML='Shoku i dha <b>5 përgjigjet</b> e sotme të demos. Të pëlqeu shoku? <a href="'+WA+'" target="_blank" rel="noopener" style="color:#008069;font-weight:700">Na shkruaj në WhatsApp</a> dhe e bëjmë shokun e biznesit tënd.'; M.appendChild(d); }
+  function typing(){ var ty=document.createElement('div'); ty.className='pop'; ty.style.cssText='align-self:flex-start;background:#fff;padding:10px 12px;border-radius:12px 12px 12px 3px;display:flex;gap:4px'; ty.innerHTML='<span class="dot"></span><span class="dot" style="animation-delay:.15s"></span><span class="dot" style="animation-delay:.3s"></span>'; M.appendChild(ty); return ty; }
+  function finish(ty,text,ch){ ty.remove(); add(false,text); hist.push({role:'assistant',text:text}); chips(ch&&ch.length?ch:DEMO.DEFAULT_CHIPS.slice(0,3)); cal(); busy=false; ST.textContent='online'; left(); if(aiOn&&used()>=LIMIT) done(); }
+  function local(ty,text,started){ var r=DEMO.reply(ctx,text); setTimeout(function(){ finish(ty,r.text,r.chips); },Math.max(0,700-(Date.now()-started))); }
+  function say(text){ text=(text||'').trim().slice(0,300); if(!text||busy||I.disabled) return; if(aiOn&&used()>=LIMIT){ done(); return; }
+    add(true,text); hist.push({role:'user',text:text}); I.value=''; chips([]); busy=true; ST.textContent='po shkruan…';
+    var ty=typing(), started=Date.now(), my=gen;
+    if(!aiOn){ local(ty,text,started); return; }
+    var n=new Date(), b=ctx.mine.map(function(m){ var p=m.split(' '); return {day:p[0],time:p[1]}; });
+    fetch('/api/shoku',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({now:[n.getFullYear(),n.getMonth(),n.getDate(),n.getHours(),n.getMinutes()],bookings:b,messages:hist.slice(-11)})})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){ if(my!==gen) return; if(typeof d.reply!=='string') throw new Error('bad'); use(); if(d.booking) DEMO.applyBooking(ctx,d.booking.day,d.booking.time,d.booking.service);
+        setTimeout(function(){ if(my===gen) finish(ty,d.reply,d.chips); },Math.max(0,600-(Date.now()-started))); })
+      .catch(function(){ if(my!==gen) return; aiOn=false; local(ty,text,started); });
+  }
+  function reset(){ clearTimeout(t); gen++; busy=false; hist=[]; I.disabled=false; I.placeholder='Shkruaj si klient…'; ctx=DEMO.newCtx(); M.innerHTML='<span style="align-self:center;font-size:11px;color:#54656f;background:#fff;padding:4px 10px;border-radius:8px">Demo · çmime shembull</span>'; add(false,WELCOME); hist.push({role:'assistant',text:WELCOME}); chips(DEMO.DEFAULT_CHIPS); cal(); ST.textContent='online'; left(); if(aiOn&&used()>=LIMIT) done(); }
+  document.getElementById('f').addEventListener('submit',function(e){ e.preventDefault(); say(I.value); });
+  document.getElementById('reset').addEventListener('click',reset);
+  reset();
+})();</script>
+<p style="text-align:center;font:13px DM Sans,system-ui,sans-serif;color:#86868b;margin:0;padding:20px">Shoku është produkt i Bambum Lab L.L.C. · <a href="/privatesia/" style="color:#86868b">Privatësia</a> · <a href="/kushtet/" style="color:#86868b">Kushtet</a></p></body>
+</html>

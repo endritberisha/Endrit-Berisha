@@ -1,0 +1,43 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/demo/berber"
+  to = "/demo-berber.html"
+  status = 200
+[[redirects]]
+  from = "/demo/berber/"
+  to = "/demo-berber.html"
+  status = 200
+[[redirects]]
+  from = "/privatesia"
+  to = "/privatesia.html"
+  status = 200
+[[redirects]]
+  from = "/privatesia/"
+  to = "/privatesia.html"
+  status = 200
+[[redirects]]
+  from = "/kushtet"
+  to = "/kushtet.html"
+  status = 200
+[[redirects]]
+  from = "/kushtet/"
+  to = "/kushtet.html"
+  status = 200
+[[redirects]]
+  from = "/berber/*"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/kopshte/*"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/berber"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/kopshte"
+  to = "/"
+  status = 301
