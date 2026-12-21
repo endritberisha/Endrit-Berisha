@@ -9,7 +9,7 @@ var DEMO = (function(){
   var WD=['e diel','e hënë','e martë','e mërkurë','e enjte','e premte','e shtunë'];
   var WDLOC=['të dielën','të hënën','të martën','të mërkurën','të enjten','të premten','të shtunën'];
   var MON=['janar','shkurt','mars','prill','maj','qershor','korrik','gusht','shtator','tetor','nëntor','dhjetor'];
-  var WDRX=[/\bdiel\w*/,/\bh[ae]ne\w*/,/\bmart[e]\w*/,/\bmerkur\w*/,/\benjt\w*/,/\bpremt\w*/,/\bshtun\w*/];
+  var WDRX=[/\bdiel\w*/,/\bh[ae]n[ae]?\w*/,/\bmart\w*/,/\bm[e]?rkur\w*/,/\b(e?njt|ejt)\w*/,/\bpremt\w*/,/\bsht[u]?n\w*/];
   function norm(s){ return s.toLowerCase().replace(/ë/g,'e').replace(/ç/g,'c').replace(/[?!.,]/g,' ').replace(/\s+/g,' ').trim(); }
   function mins(t){ var p=t.split(':'); return +p[0]*60+ +p[1]; }
   function fmt(m){ return Math.floor(m/60)+':'+(m%60<10?'0':'')+(m%60); }
@@ -22,7 +22,7 @@ var DEMO = (function(){
   function day(ctx,k){ for(var i=0;i<ctx.days.length;i++) if(ctx.days[i].key===k) return ctx.days[i]; return null; }
   function label(ctx,k){ var d=day(ctx,k); if(d.offset===0) return 'Sot'; if(d.offset===1) return 'Nesër'; return cap(WD[d.wd])+' '+d.date+' '+MON[d.mon]; }
   function short(ctx,k){ var d=day(ctx,k); if(d.offset===0) return 'Sot'; if(d.offset===1) return 'Nesër'; return cap(WD[d.wd].replace('e ',''))+' '+d.date; }
-  function loc(ctx,k){ var d=day(ctx,k); if(d.offset===0) return 'Sot'; if(d.offset===1) return 'Nesër'; return cap(WDLOC[d.wd])+' ('+d.date+' '+MON[d.mon]+')'; }
+  function loc(ctx,k){ var d=day(ctx,k); if(d.offset===0) return 'Sot'; if(d.offset===1) return 'Nesër'; return cap(WDLOC[d.wd])+' më '+d.date+' '+MON[d.mon]; }
   function closed(ctx,k){ return day(ctx,k).wd===0; }
   function busyOf(ctx,k){ if(!ctx.busy[k]){ var d=day(ctx,k); ctx.busy[k]=['14:00','14:30'].concat(PATTERN[d.wd]||[]); } return ctx.busy[k]; }
   function past(ctx,k,t){ return day(ctx,k).offset===0 && mins(t)<=ctx.nowMins+15; }
@@ -58,7 +58,7 @@ var DEMO = (function(){
   var DEFAULT_CHIPS=['A ka termin nesër?','Termin nesër në 14:40','Termin të shtunën','Sa kushton qethja?','Deri kur jeni hapur?'];
   function book(ctx){
     var p=ctx.pending, k=p.day; busyOf(ctx,k).push(p.time); ctx.mine.push(k+' '+p.time); ctx.view=k;
-    var txt='U bë! **'+loc(ctx,k)+' në '+p.time+'**, '+p.service+', **'+PRICES[p.service]+'€**. Të kujtoj një orë para.';
+    var txt='U kry, e rezervova për **'+loc(ctx,k).charAt(0).toLowerCase()+loc(ctx,k).slice(1)+' në ora '+p.time+'**, për '+p.service+'. Të kujtoj një orë para.';
     ctx.pending={}; ctx.offered=[];
     return {text:txt, chips:['Sa kushton larja?','Termin të premten','Faleminderit!']};
   }
@@ -85,7 +85,7 @@ var DEMO = (function(){
     if(/termin|rezerv/.test(s)){ ctx.pending={}; p=ctx.pending; ctx.offered=[]; }
     if(wantsBook || dk || service){
       if(dk) p.day=dk; if(service) p.service=service;
-      if(!p.day && time!==null) p.day='d0';
+      if(!p.day && time!==null){ var tt=fmt(Math.round(time/30)*30); if(past(ctx,'d0',tt)||closed(ctx,'d0')) return {text:'Për cilën ditë e do terminin në ora '+tt+'?', chips:['Nesër','Të premten','Të shtunën']}; p.day='d0'; }
       if(!p.day) return {text:'Për cilën ditë? Kemi termine gjatë gjithë javës.', chips:['Sot','Nesër','Të shtunën']};
       ctx.view=p.day;
       if(closed(ctx,p.day)){ var nx=nextOpenDay(ctx,p.day); var isToday=day(ctx,p.day).offset===0; p.day=null; return {text:(isToday?'Sot është e diel dhe jemi mbyllur.':'Të dielën jemi mbyllur.')+' Të gjej termin '+(nx?loc(ctx,nx).toLowerCase():'tjetër ditë')+'?', chips:nx?['Po, '+short(ctx,nx).toLowerCase(),'Nesër']:['Nesër']}; }
@@ -95,16 +95,16 @@ var DEMO = (function(){
         var r=Math.round(time/30)*30, t=fmt(r);
         if(r<mins('9:00')||r>mins('18:30')){ ctx.offered=firstFree(ctx,p.day,2); return {text:'Jemi hapur 9:00–19:00. '+loc(ctx,p.day)+' kemi të lirë në '+bold(ctx.offered)+'. Cilën e do?', chips:ctx.offered.slice()}; }
         if(t==='13:00'){ ctx.offered=nearestFree(ctx,p.day,r); return {text:'13:00–13:30 kemi pushim. Më afër kemi të lirë në '+bold(ctx.offered)+'. Cilën e do?', chips:ctx.offered.slice()}; }
-        if(past(ctx,p.day,t)){ ctx.offered=firstFree(ctx,p.day,2); return {text:'Ora '+t+' ka kaluar. Sot kemi ende të lirë në '+bold(ctx.offered)+'. Cilën e do?', chips:ctx.offered.slice()}; }
+        if(past(ctx,p.day,t)){ ctx.offered=firstFree(ctx,p.day,2); return {text:'Sot ora '+t+' ka kaluar. Sot kemi ende të lirë në '+bold(ctx.offered)+'. Cilën e do?', chips:ctx.offered.slice()}; }
         if(!isFree(ctx,p.day,t)){
           ctx.offered=nearestFree(ctx,p.day,r);
           var asked=fmt(time)!==t?(' (termini më i afërt me '+fmt(time)+')'):'';
-          return {text:loc(ctx,p.day)+' në **'+t+'**'+asked+' jemi të zënë. Më afër kemi të lirë në '+bold(ctx.offered)+'. Cilën e do?', chips:ctx.offered.slice()};
+          return {text:loc(ctx,p.day)+' në ora **'+t+'**'+asked+' nuk ka termin të lirë. Më afër kemi të lirë në '+bold(ctx.offered)+'. Cilën e do?', chips:ctx.offered.slice()};
         }
         p.time=t; ctx.offered=[];
       }
       if(!p.time){ ctx.offered=firstFree(ctx,p.day,3); return {text:loc(ctx,p.day)+' kemi të lirë në '+bold(ctx.offered,', ')+' dhe më vonë. Cilën orë e do?', chips:ctx.offered.slice()}; }
-      if(!p.service) return {text:loc(ctx,p.day)+' në **'+p.time+'** është e lirë. Për çka? Qethje, mjekër, të dyja apo larje?', chips:['Qethje','Mjekër','Qethje dhe mjekër','Larje']};
+      if(!p.service) return {text:loc(ctx,p.day)+' në ora **'+p.time+'** është e lirë. Për çka? Qethje, mjekër, të dyja apo larje?', chips:['Qethje','Mjekër','Qethje dhe mjekër','Larje']};
       return book(ctx);
     }
     return {text:'Në Shokun e vërtetë e kuptoj çdo pyetje. Këtu në demo, provo një nga këto:', chips:DEFAULT_CHIPS};
@@ -174,7 +174,11 @@ GJUHA DHE TONI
 - Shkruaj gjithmonë shqip, me ton të ngrohtë, shoqëror e të shkurtër si në WhatsApp, 1–3 fjali. Pa emoji.
 - Je "Shoku": i afërt e miqësor, me pak humor të lehtë kur i përshtatet (p.sh. "S'ka përse, për këtë jemi shokë"), por gjithmonë me respekt dhe pa e tepruar.
 - Klientët shkruajnë shpesh në dialekt (gegërisht, Kosovë), pa ë/ç dhe me gabime: "nesr", "n 3", "sa e ki", "a ka vend". Kupto gjithçka. Ti shkruaj shqip standard por miqësor.
-- Thekso me **yll të dyfishtë** ditën, orën dhe çmimin, p.sh. **Nesër në 15:00**, **5€**.
+- Ditët shkruhen shpesh ndryshe: "e ejte"/"te ejten" = e enjte, "e hane"/"hanen" = e hënë, "shtuna" = e shtunë, "mrkuren" = e mërkurë.
+- Shkruaj datat kështu: "Të premten më 25 dhjetor në ora 10:00" (jo me kllapa).
+- Kur ora është e zënë, thuaj: "[Dita] më [data] në ora [ora] nuk ka termin të lirë. Më afër kemi të lirë në [ora] ose [ora]. Cilën e do?"
+- Nëse klienti jep vetëm orën dhe ajo orë sot ka kaluar, pyet për cilën ditë e do.
+- Thekso me **yll të dyfishtë** ditën dhe orën, p.sh. **nesër në ora 15:00**.
 
 TË DHËNAT E BERBERIT (vetëm këto, mos shpik asgjë tjetër)
 - Shërbimet: qethje 5€, mjekër 3€, qethje dhe mjekër 8€, larje 2€.
@@ -191,7 +195,8 @@ RREGULLAT PËR TERMINE
 - Terminet fillojnë në :00 ose :30. Nëse kërkon p.sh. 14:40, shiko orën më të afërt (14:30).
 - Nëse ora e kërkuar nuk është në listën e të lirave, thuaj se është e zënë dhe propozo 1–2 orët e lira më të afërta para dhe pas saj atë ditë.
 - Nëse nuk thotë ditën, pyet për cilën ditë. Nëse thotë "sot" e sot është e diel ose s'ka vend, propozo ditën tjetër.
-- Kur ke ditën, orën dhe shërbimin dhe ora është e lirë, plotëso "book" dhe në reply konfirmo: "U bë! **[Dita] në [ora]**, [shërbimi], **[çmimi]€**. Të kujtoj një orë para."
+- Kur ke ditën, orën dhe shërbimin dhe ora është e lirë, plotëso "book" dhe në reply konfirmo: "U kry, e rezervova për **të premten më 25 dhjetor në ora 9:00**, për qethje. Të kujtoj një orë para."
+- Çmimin mos e përmend në konfirmim ose kur pyet për termin. Thuaje vetëm kur klienti pyet për çmimin.
 - Mos konfirmo kurrë rezervim pa e plotësuar "book".
 
 TJERA
