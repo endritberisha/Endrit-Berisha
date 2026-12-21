@@ -196,7 +196,7 @@ h1,h2,h3,p{margin:0}
   }
   function restore(ctx,list){ (list||[]).forEach(function(b){ if(b&&day(ctx,b.day)&&SLOTS.indexOf(b.time)>=0&&busyOf(ctx,b.day).indexOf(b.time)<0){ busyOf(ctx,b.day).push(b.time); ctx.mine.push(b.day+' '+b.time); } }); }
   function nearest(ctx,k,t){ return nearestFree(ctx,k,mins(t)); }
-  return {summary:summary, applyBooking:applyBooking, restore:restore, nearest:nearest, isFree:isFree, loc:loc, PRICES:PRICES, SLOTS:SLOTS, newCtx:newCtx, reply:reply, parts:parts, calendar:calendar, tabs:tabs, label:label, DEFAULT_CHIPS:DEFAULT_CHIPS};
+  return {norm:norm, parseDay:parseDay, parseTime:parseTime, fmt:fmt, closed:closed, summary:summary, applyBooking:applyBooking, restore:restore, nearest:nearest, isFree:isFree, loc:loc, PRICES:PRICES, SLOTS:SLOTS, newCtx:newCtx, reply:reply, parts:parts, calendar:calendar, tabs:tabs, label:label, DEFAULT_CHIPS:DEFAULT_CHIPS};
 })();
 
 var STY={"free": "display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;border:1px dashed #b7e8c9;color:#0d6e3a;font-weight:600", "busy": "display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#f5f5f7;color:#86868b", "mine": "display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#128C4A;color:#fff;font-weight:700", "pause": "display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#fafafa;color:#86868b;font-style:italic"};

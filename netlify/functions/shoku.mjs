@@ -135,7 +135,7 @@ var DEMO = (function(){
   }
   function restore(ctx,list){ (list||[]).forEach(function(b){ if(b&&day(ctx,b.day)&&SLOTS.indexOf(b.time)>=0&&busyOf(ctx,b.day).indexOf(b.time)<0){ busyOf(ctx,b.day).push(b.time); ctx.mine.push(b.day+' '+b.time); } }); }
   function nearest(ctx,k,t){ return nearestFree(ctx,k,mins(t)); }
-  return {summary:summary, applyBooking:applyBooking, restore:restore, nearest:nearest, isFree:isFree, loc:loc, PRICES:PRICES, SLOTS:SLOTS, newCtx:newCtx, reply:reply, parts:parts, calendar:calendar, tabs:tabs, label:label, DEFAULT_CHIPS:DEFAULT_CHIPS};
+  return {norm:norm, parseDay:parseDay, parseTime:parseTime, fmt:fmt, closed:closed, summary:summary, applyBooking:applyBooking, restore:restore, nearest:nearest, isFree:isFree, loc:loc, PRICES:PRICES, SLOTS:SLOTS, newCtx:newCtx, reply:reply, parts:parts, calendar:calendar, tabs:tabs, label:label, DEFAULT_CHIPS:DEFAULT_CHIPS};
 })();
 
 
@@ -243,6 +243,24 @@ export default async (req) => {
   const pad = (n) => (n < 10 ? '0' : '') + n;
   const nowTxt = `${WD[date.getDay()]} ${date.getDate()}.${pad(date.getMonth() + 1)}.${date.getFullYear()}, ora ${date.getHours()}:${pad(date.getMinutes())}`;
 
+
+  // Kontroll i saktë nga serveri: gjej ditën dhe orën që po kërkon klienti dhe thuaji AI-së a është e lirë
+  let check = '';
+  {
+    let k = null, m = null;
+    for (let i = clean.length - 1; i >= 0 && !(k && m != null); i--) {
+      if (clean[i].role !== 'user') continue;
+      const s = DEMO.norm(clean[i].content);
+      if (m == null) m = DEMO.parseTime(s);
+      if (!k) k = DEMO.parseDay(ctx, s);
+    }
+    if (k && m != null) {
+      const t = DEMO.fmt(Math.floor(m / 30) * 30);
+      if (DEMO.closed(ctx, k)) check = `${DEMO.loc(ctx, k)} (${k}) berberi është MBYLLUR. Propozo ditë tjetër.`;
+      else if (DEMO.isFree(ctx, k, t)) check = `${DEMO.loc(ctx, k)} në ora ${t} (${k}) është E LIRË.`;
+      else { const alt = DEMO.nearest(ctx, k, t); check = `${DEMO.loc(ctx, k)} në ora ${t} (${k}) është E ZËNË ose ka kaluar. MOS thuaj që është e lirë dhe MOS e plotëso "book" për këtë orë. Propozo: ${alt.length ? alt.join(' ose ') : 'ditë tjetër'}.`; }
+    }
+  }
   let data;
   try {
     const r = await fetch((process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com') + '/v1/messages', {
@@ -251,7 +269,7 @@ export default async (req) => {
       body: JSON.stringify({
         model: process.env.SHOKU_MODEL || MODEL,
         max_tokens: 400,
-        system: systemPrompt(ctx, nowTxt),
+        system: systemPrompt(ctx, nowTxt) + (check ? '\n\nKONTROLLI I KALENDARIT PËR KËRKESËN E FUNDIT (ky është i saktë, mbështetu vetëm te ky):\n- ' + check : ''),
         tools: [TOOL],
         tool_choice: { type: 'tool', name: 'pergjigju' },
         messages: clean
@@ -272,7 +290,7 @@ export default async (req) => {
     if (DEMO.applyBooking(ctx, b.day, time, b.service)) booking = { day: b.day, time, service: b.service };
     else {
       const alt = DEMO.nearest(ctx, b.day, time);
-      reply = 'Më fal, ajo orë sapo u zë.' + (alt.length ? ' Kemi të lirë në **' + alt.join('** ose **') + '**. Cilën e do?' : ' Të gjej termin tjetër ditë?');
+      reply = 'Më fal, ajo orë është e zënë.' + (alt.length ? ' Kemi të lirë në **' + alt.join('** ose **') + '**. Cilën e do?' : ' Të gjej termin tjetër ditë?');
       chips = alt.slice();
     }
   }
