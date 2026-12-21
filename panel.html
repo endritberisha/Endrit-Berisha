@@ -96,6 +96,25 @@ input{font:inherit}
 .card{background:#fff;border:1px solid #ececec;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .kv{display:flex;justify-content:space-between;font-size:15px;padding:6px 0;border-bottom:1px solid #f2f2f2}
 .kv:last-child{border:0}
+
+.crow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid #ececec;border-radius:18px;padding:12px 14px;min-height:64px}
+.cav{flex:none;width:42px;height:42px;border-radius:50%;background:#E9F9EF;color:#0d6e3a;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px}
+.cmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cmid b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmid small{font-size:13px;color:#86868b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cend{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.cend small{font-size:12px;color:#86868b}
+.ctag{font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:#f5f5f7;color:#6e6e73}.ctag.sh{background:#E9F9EF;color:#0d6e3a}.ctag.need{background:#fff1e6;color:#b4500c}.ctag.own{background:#0b3d22;color:#fff}
+.thr{position:fixed;inset:0;display:flex;flex-direction:column;background:#efeae2;z-index:5}
+.thh{display:flex;align-items:center;gap:10px;background:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid #ececec}
+.back{font-size:34px;line-height:1;width:40px;height:44px;color:#128C4A}
+.wa{flex:none;font-size:13px;font-weight:700;color:#128C4A;background:#E9F9EF;padding:8px 12px;border-radius:999px;text-decoration:none}
+.msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:6px}
+.bub{max-width:82%;padding:8px 12px 6px;border-radius:14px;font-size:15px;line-height:1.35;background:#fff;align-self:flex-start;white-space:pre-wrap;word-wrap:break-word}
+.bub i{display:block;font-style:normal;font-size:11px;font-weight:700;color:#128C4A;margin-bottom:2px}
+.bub small{display:block;text-align:right;font-size:10px;color:#667781;margin-top:2px}
+.bub.shoku,.bub.owner{align-self:flex-end;background:#d9fdd3}.bub.owner i{color:#0b3d22}
+.thf{background:#fff;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #ececec}
+.thf form{display:flex;gap:8px}.thf input{flex:1;min-height:44px;border-radius:22px;border:1px solid #e5e5ea;padding:0 16px;font:inherit;font-size:16px;background:#f5f5f7}
+.send{flex:none;width:44px;height:44px;border-radius:50%;background:#128C4A;color:#fff;font-size:18px}
+.mbar{font-size:13px;color:#0b3d22;background:#E9F9EF;border-radius:12px;padding:8px 12px;margin-bottom:8px}.mbar.need{background:#fff1e6;color:#7a3a0a}.mbar button{font-weight:700;color:#128C4A;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -220,7 +239,7 @@ function render(){
 }
 var ICONS={"cal": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16.5\" rx=\"3.5\"/><path d=\"M3 9.5h18M8 2.5v4M16 2.5v4\"/><path class=\"fl\" d=\"M7.5 13h3v3h-3z\"/></svg>", "stats": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20.5h16\"/><rect x=\"5\" y=\"11\" width=\"3.4\" height=\"6.5\" rx=\"1\"/><rect x=\"10.3\" y=\"6\" width=\"3.4\" height=\"11.5\" rx=\"1\"/><rect x=\"15.6\" y=\"13\" width=\"3.4\" height=\"4.5\" rx=\"1\"/></svg>", "chat": "<svg viewBox=\"0 0 24 24\"><path d=\"M20.5 11.6a8.4 8.4 0 0 1-12.2 7.5L3.5 20.5l1.4-4.6A8.4 8.4 0 1 1 20.5 11.6z\"/><path d=\"M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01\" stroke-width=\"2.6\"/></svg>", "biz": "<svg viewBox=\"0 0 24 24\"><path d=\"M3.5 9.5 5 4.5h14l1.5 5\"/><path d=\"M3.5 9.5c0 1.6 1.3 2.6 2.8 2.6s2.9-1 2.9-2.6c0 1.6 1.3 2.6 2.8 2.6s2.8-1 2.8-2.6c0 1.6 1.3 2.6 2.9 2.6s2.8-1 2.8-2.6\"/><path d=\"M5 12v8.5h14V12\"/><path d=\"M10 20.5v-5h4v5\"/></svg>"};
 function tabs(){ return '<nav class="tabs"><div>'+'<button class="tab'+(tab==='cal'?' sel':'')+'" data-t="cal"><span class="ti">'+ICONS.cal+'</span>Kalendari</button>'+'<button class="tab'+(tab==='stats'?' sel':'')+'" data-t="stats"><span class="ti">'+ICONS.stats+'</span>Statistika</button>'+'<button class="tab'+(tab==='chat'?' sel':'')+'" data-t="chat"><span class="ti">'+ICONS.chat+'</span>Bisedat</button>'+'<button class="tab'+(tab==='biz'?' sel':'')+'" data-t="biz"><span class="ti">'+ICONS.biz+'</span>Biznesi</button>'+'</div></nav>'; }
-function bindTabs(){ app.querySelectorAll('[data-t]').forEach(function(b){ b.onclick=function(){ tab=b.dataset.t; if(tab==='cal') render(); else if(tab==='chat') renderChat(); else if(tab==='stats') renderStats(); else renderBiz(); }; }); }
+function bindTabs(){ app.querySelectorAll('[data-t]').forEach(function(b){ b.onclick=function(){ tab=b.dataset.t; clearInterval(chatTimer); openConv=null; if(tab==='cal') render(); else if(tab==='chat') renderChat(); else if(tab==='stats') renderStats(); else renderBiz(); }; }); }
 function bind(){
   bindTabs();
   app.querySelectorAll('[data-d]').forEach(function(b){ b.onclick=function(){ sel=addDays(startOfDay(new Date()),+b.dataset.d); loadDay(); }; });
@@ -341,9 +360,50 @@ function renderStats(){
     app.querySelector('.list').innerHTML=body;
   });
 }
+var chatTimer=null, openConv=null;
+function avl(n){ var c=String(n||'').trim().charAt(0); return /[a-zA-ZçëÇË]/.test(c)?esc(c.toUpperCase()):'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>'; }
+function ago(iso){ var d=new Date(iso), n=new Date(); if(same(d,n)) return hm(d); if(same(d,addDays(n,-1))) return 'Dje'; return d.getDate()+' '+MON[d.getMonth()].slice(0,3); }
+function stTag(c){ var live=c.owner_until&&new Date(c.owner_until)>new Date();
+  if(c.status==='needs_owner') return '<span class="ctag need">Të duhesh ti</span>';
+  if(c.status==='owner'&&live) return '<span class="ctag own">Ti po flet</span>';
+  return '<span class="ctag sh">Shoku</span>'; }
 function renderChat(){
-  app.innerHTML='<div class="top"><p class="muted" style="font-size:13px;font-weight:600">'+esc(biz.name)+'</p><h1 class="h1">Bisedat</h1></div><div class="list"><div class="empty">Këtu do t\'i shohësh bisedat e Shokut me klientët, sapo të lidhet WhatsApp-i i biznesit.</div></div>'+tabs();
+  clearInterval(chatTimer); openConv=null;
+  app.innerHTML='<div class="top"><p class="muted" style="font-size:13px;font-weight:600">'+esc(biz.name)+'</p><h1 class="h1">Bisedat</h1></div><div class="list" id="cl"><div class="empty">Duke i hapur bisedat…</div></div>'+tabs();
   bindTabs();
+  var load=function(){ sb.from('conversations').select('id,customer_phone,status,summary,last_message_at,owner_until,customers(name)').eq('business_id',biz.id).order('last_message_at',{ascending:false}).limit(60).then(function(r){
+    if(tab!=='chat'||openConv) return; var L=r.data||[], el=document.getElementById('cl'); if(!el) return;
+    if(!L.length){ el.innerHTML='<div class="empty">Ende s\'ka biseda. Kur klientët t\'i shkruajnë biznesit në WhatsApp, i sheh këtu.</div>'; return; }
+    el.innerHTML=L.map(function(c){ var nm=(c.customers&&c.customers.name)||('+'+c.customer_phone);
+      return '<button class="crow" data-c="'+c.id+'"><span class="cav">'+avl(nm)+'</span><span class="cmid"><b>'+esc(nm)+'</b><small>'+esc(c.summary||'')+'</small></span><span class="cend"><small>'+ago(c.last_message_at)+'</small>'+stTag(c)+'</span></button>'; }).join('');
+    el.querySelectorAll('[data-c]').forEach(function(b){ b.onclick=function(){ var c=L.find(function(x){return x.id===b.dataset.c;}); openThread(c); }; });
+  }); };
+  load(); chatTimer=setInterval(load,8000);
+}
+function openThread(c){
+  clearInterval(chatTimer); openConv=c;
+  var nm=(c.customers&&c.customers.name)||('+'+c.customer_phone);
+  app.innerHTML='<div class="thr"><div class="thh"><button class="back" id="bk" aria-label="Kthehu">‹</button><span class="cav">'+avl(nm)+'</span><span class="cmid"><b>'+esc(nm)+'</b><small>+'+esc(c.customer_phone)+'</small></span><a class="wa" href="https://wa.me/'+esc(c.customer_phone)+'" target="_blank" rel="noopener">WhatsApp</a></div>'+
+    '<div class="msgs" id="ms"><div class="empty">Duke hapur…</div></div><div class="thf"><div id="mode"></div><form id="sf"><input id="tx" placeholder="Shkruaji klientit…" autocomplete="off"><button class="send" aria-label="Dërgo">➤</button></form></div></div>';
+  document.getElementById('bk').onclick=function(){ renderChat(); };
+  var paint=function(){ sb.from('messages').select('role,body,created_at').eq('conversation_id',c.id).order('created_at',{ascending:true}).limit(200).then(function(r){
+    if(openConv!==c) return; var ms=document.getElementById('ms'); if(!ms) return; var atEnd=ms.scrollHeight-ms.scrollTop-ms.clientHeight<60;
+    ms.innerHTML=(r.data||[]).map(function(m){ return '<div class="bub '+m.role+'">'+(m.role==='owner'?'<i>Ti</i>':m.role==='shoku'?'<i>Shoku</i>':'')+esc(m.body).replace(/\*(.+?)\*/g,'<b>$1</b>')+'<small>'+hm(new Date(m.created_at))+'</small></div>'; }).join('')||'<div class="empty">S\'ka mesazhe.</div>';
+    if(atEnd||!paint.done){ ms.scrollTop=ms.scrollHeight; paint.done=true; }
+  });
+    sb.from('conversations').select('status,owner_until').eq('id',c.id).single().then(function(r){ if(openConv!==c||!r.data) return; c.status=r.data.status; c.owner_until=r.data.owner_until;
+      var live=c.status==='owner'&&c.owner_until&&new Date(c.owner_until)>new Date(), md=document.getElementById('mode'); if(!md) return;
+      md.innerHTML=live?'<div class="mbar">Shoku hesht në këtë bisedë sa po flet ti. <button id="bs">Ktheja Shokut</button></div>':(c.status==='needs_owner'?'<div class="mbar need">Shoku të kërkon ty këtu. Shkruaji klientit, ose <button id="bs">ktheja Shokut</button></div>':'');
+      var bs=document.getElementById('bs'); if(bs) bs.onclick=function(){ sb.from('conversations').update({status:'shoku',owner_until:null}).eq('id',c.id).then(function(){ toast('Shoku vazhdon bisedën.'); paint(); }); };
+    }); };
+  paint(); chatTimer=setInterval(paint,5000);
+  document.getElementById('sf').onsubmit=function(e){ e.preventDefault(); var tx=document.getElementById('tx'), v=tx.value.trim(); if(!v) return; tx.value=''; tx.disabled=true;
+    sb.auth.getSession().then(function(r){ return fetch('/api/send',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+(r.data.session&&r.data.session.access_token)},body:JSON.stringify({conversation_id:c.id,text:v})}); })
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+      .then(function(x){ tx.disabled=false; tx.focus(); if(x.ok){ paint(); return; } tx.value=v;
+        toast(x.j.error==='window'?'Kanë kaluar 24 orë nga mesazhi i fundit i klientit. Shkruaji direkt në WhatsApp.':x.j.error==='no_whatsapp'?'WhatsApp-i i biznesit s\'është lidhur ende.':'Mesazhi s\'u dërgua. Provo prapë.'); })
+      .catch(function(){ tx.disabled=false; tx.value=v; toast('Mesazhi s\'u dërgua. Provo prapë.'); });
+  };
 }
 function renderBiz(){
   var byDay={}; hours.forEach(function(h){ byDay[h.weekday]=String(h.opens).slice(0,5)+'–'+String(h.closes).slice(0,5); });
