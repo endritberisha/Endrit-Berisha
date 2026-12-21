@@ -1,0 +1,15 @@
+// Kontroll i shpejtë: a është lidhur databaza? Nuk tregon të dhëna, vetëm numra.
+export default async () => {
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const out = { supabase_url: !!url, service_key: !!key, anon_key: !!process.env.SUPABASE_ANON_KEY };
+  if (url && key) {
+    try {
+      const r = await fetch(url.replace(/\/$/, '') + '/rest/v1/businesses?select=id', { headers: { apikey: key, Authorization: 'Bearer ' + key, Prefer: 'count=exact', Range: '0-0' } });
+      out.db = r.ok ? 'ok' : 'error ' + r.status;
+      out.businesses = Number((r.headers.get('content-range') || '').split('/')[1] || 0);
+      if (!r.ok) out.detail = (await r.text()).slice(0, 200);
+    } catch (e) { out.db = 'unreachable'; }
+  }
+  return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+};
+export const config = { path: '/api/health' };
