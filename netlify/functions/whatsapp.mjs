@@ -227,11 +227,13 @@ function validSignature(raw, header) {
 // ---------- Biseda ----------
 async function getConversation(biz, phone, name) {
   let cust = (await db(`customers?business_id=eq.${biz.id}&phone=eq.${q(phone)}&select=*`))[0];
-  if (!cust) cust = (await db('customers?on_conflict=business_id,phone', { method: 'POST', body: { business_id: biz.id, phone, name: name || null }, prefer: 'resolution=merge-duplicates,return=representation' }))[0];
-  else if (name && !cust.name) await db(`customers?id=eq.${cust.id}`, { method: 'PATCH', body: { name } });
+  const shown = '+' + String(phone).replace(/^\+/, ''); // pa emër në WhatsApp: emri = numri i telefonit
+  if (!cust) cust = (await db('customers?on_conflict=business_id,phone', { method: 'POST', body: { business_id: biz.id, phone, name: name || shown }, prefer: 'resolution=merge-duplicates,return=representation' }))[0];
+  else if (name && (!cust.name || cust.name === shown)) { await db(`customers?id=eq.${cust.id}`, { method: 'PATCH', body: { name } }); cust.name = name; }
+  else if (!cust.name) { await db(`customers?id=eq.${cust.id}`, { method: 'PATCH', body: { name: shown } }); cust.name = shown; }
   let conv = (await db(`conversations?business_id=eq.${biz.id}&customer_phone=eq.${q(phone)}&select=*`))[0];
   if (!conv) conv = (await db('conversations?on_conflict=business_id,customer_phone', { method: 'POST', body: { business_id: biz.id, customer_id: cust.id, customer_phone: phone }, prefer: 'resolution=merge-duplicates,return=representation' }))[0];
-  return { cust: { ...cust, name: cust.name || name }, conv };
+  return { cust: { ...cust, name: cust.name || name || shown }, conv };
 }
 
 async function saveMessage(conv, role, body, waId) {
@@ -305,7 +307,7 @@ async function handleCustomer(biz, phoneId, from, name, text, waId) {
     } }
 
   let ai;
-  try { ai = await askAI(prompt(biz, services, hours, knowledge, cal, nowTxt, upcoming, check, cust.name), history, services); }
+  try { ai = await askAI(prompt(biz, services, hours, knowledge, cal, nowTxt, upcoming, check, /^\+?\d+$/.test(cust.name || '') ? null : cust.name), history, services); }
   catch (e) { console.log(String(e)); await db(`conversations?id=eq.${conv.id}`, { method: 'PATCH', body: { status: 'needs_owner', summary: 'Shoku s\'arriti të përgjigjet', last_message_at: nowIso } }); return 'ai-error'; }
 
   let reply = ai.reply.slice(0, 1000), summary = null, status = 'shoku';
@@ -330,8 +332,8 @@ async function handleCustomer(biz, phoneId, from, name, text, waId) {
       if (old) await db(`appointments?id=eq.${old.id}`, { method: 'PATCH', body: { status: 'cancelled' } });
       const [s, e] = cal.range(ai.book.day, t, svc.duration_min);
       try {
-        await db('appointments', { method: 'POST', body: { business_id: biz.id, customer_id: cust.id, customer_name: ai.book.name || cust.name || from, service_id: svc.id, starts_at: s.toISOString(), ends_at: e.toISOString(), source: 'shoku' }, prefer: 'return=minimal' });
-        if (ai.book.name && !cust.name) await db(`customers?id=eq.${cust.id}`, { method: 'PATCH', body: { name: ai.book.name } });
+        await db('appointments', { method: 'POST', body: { business_id: biz.id, customer_id: cust.id, customer_name: ai.book.name || cust.name || '+' + from, service_id: svc.id, starts_at: s.toISOString(), ends_at: e.toISOString(), source: 'shoku' }, prefer: 'return=minimal' });
+        if (ai.book.name && (!cust.name || /^\+?\d+$/.test(cust.name))) await db(`customers?id=eq.${cust.id}`, { method: 'PATCH', body: { name: ai.book.name } });
         summary = 'Termin: ' + dayLoc(cal.day(ai.book.day)).toLowerCase() + ' ' + t + ', ' + svc.name;
         if (old) summary = 'Termini u lëviz: ' + dayLoc(cal.day(ai.book.day)).toLowerCase() + ' ' + t + ', ' + svc.name;
       } catch (err) {
