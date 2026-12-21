@@ -47,6 +47,13 @@ details summary::-webkit-details-marker{display:none}
 .bento>div{border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
 .bento h3{font-size:22px;font-weight:800;letter-spacing:-0.025em;line-height:1.15}
 .bb{font-size:14px;line-height:1.35;padding:9px 13px;border-radius:14px;max-width:85%;font-weight:500}
+.bento .w3{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:32px;padding:36px}
+.st-grid{flex:1;max-width:620px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.st-k{background:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.st-k span{font-size:12px;font-weight:600;color:#86868b}.st-k b{font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.1}.st-k small{font-size:12px;font-weight:700;color:#0d6e3a}
+.st-bars div{display:flex;align-items:flex-end;gap:4px;height:44px;margin-top:4px}.st-bars i{flex:1;background:#cfe9d9;border-radius:4px 4px 2px 2px}.st-bars i.t{background:#128C4A}
+.st-bars em{display:flex;gap:4px;font-style:normal}.st-bars u{flex:1;text-align:center;text-decoration:none;font-size:10px;font-weight:700;color:#a1a1a6}
+@media (max-width:860px){.bento .w3{grid-column:auto;flex-direction:column;align-items:stretch;padding:28px}.st-grid{grid-template-columns:1fr 1fr;max-width:none}}
 @media (max-width:860px){.tl{grid-template-columns:1fr;gap:20px}.tl:before{left:27px;right:auto;top:28px;bottom:28px;width:2px;height:auto;background:repeating-linear-gradient(180deg,#c9ecd6 0 10px,transparent 10px 18px)}.tl>div{flex-direction:row;align-items:flex-start;gap:16px}.tl>div>b.n{flex:none}.bento{grid-template-columns:1fr}.bento .w2{grid-column:auto}}
 </style>
 <style>.dot{width:7px;height:7px;border-radius:50%;background:#8696a0;display:inline-block;animation:dot 1s ease-in-out infinite}
@@ -181,6 +188,18 @@ details summary::-webkit-details-marker{display:none}
 <span style="display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:18px;padding:14px 16px;font-weight:700;font-size:15px">Shoku përgjigjet<span style="width:50px;height:30px;border-radius:999px;background:#25D366;position:relative"><span style="position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff"></span></span></span>
 <span style="font-size:14px;color:#6e6e73">Futesh ti në bisedë, Shoku hesht.</span>
 </div>
+<div class="w3 st-card" style="background:#f5f5f7">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:360px">
+<span style="align-self:flex-start;font-size:13px;font-weight:700;color:#0d6e3a;background:#E9F9EF;padding:6px 12px;border-radius:999px">E re në panel</span>
+<h3 style="font-size:26px">Statistikat e biznesit.<br><span style="color:#86868b">Sheh si po ecën puna.</span></h3>
+<p style="font-size:15px;color:#6e6e73;line-height:1.5">Sa termine pate, sa fitove, cilat ditë e orë janë më të ngarkuara dhe sa punë të kreu Shoku. Krahasuar me javën ose muajin e kaluar.</p>
+</div>
+<div class="st-grid">
+<div class="st-k"><span>Termine</span><b>134</b><small>▲ 18%</small></div>
+<div class="st-k"><span>Të ardhura</span><b>812€</b><small>▲ 12%</small></div>
+<div class="st-k" style="background:#0b3d22"><span style="color:#b7e8c9">Nga Shoku</span><b style="color:#fff">71</b><small style="color:#25D366">53% e termineve</small></div>
+<div class="st-k st-bars"><span>Ditët më të ngarkuara</span><div><i style="height:40%"></i><i style="height:55%"></i><i style="height:48%"></i><i style="height:62%"></i><i class="t" style="height:100%"></i><i style="height:80%"></i></div><em><u>H</u><u>M</u><u>M</u><u>E</u><u>P</u><u>S</u></em></div>
+</div>
 </div>
 </div>
 </section>
@@ -212,7 +231,7 @@ details summary::-webkit-details-marker{display:none}
 <div style="background:#fff;border-radius:28px;padding:28px 32px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;text-align:left">
 <p style="font-size:15px;color:#6e6e73">Broja të kushton më pak se një makiato në ditë. Dhe s'të kërkon kurrë borxh.</p>
 <p style="font-size:17px;font-weight:700">Çdo pako përfshin:</p>
-<ul style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px;font-size:16px;color:#424245"><li style="display:flex;gap:8px"><span style="color:#128C4A;font-weight:700">✓</span>Përgjigje 24/7 në WhatsApp</li><li style="display:flex;gap:8px"><span style="color:#128C4A;font-weight:700">✓</span>Termine dhe rezervime</li><li style="display:flex;gap:8px"><span style="color:#128C4A;font-weight:700">✓</span>Kujtesa për klientët</li><li style="display:flex;gap:8px"><span style="color:#128C4A;font-weight:700">✓</span>Kupton gegërisht</li><li style="display:flex;gap:8px"><span style="color:#128C4A;font-weight:700">✓</span>Çmimet, orari, lokacioni</li><li style="display:flex;gap:8px"><span style="color:#128C4A;font-weight:700">✓</span>Trajnim për biznesin tënd</li></ul>
+<ul style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px;font-size:16px;color:#424245"><li style="display:flex;gap:8px"><span style="color:#128C4A;font-weight:700">✓</span>Përgjigje 24/7 në WhatsApp</li><li style="display:flex;gap:8px"><span style="color:#128C4A;font-weight:700">✓</span>Termine dhe rezervime</li><li style="display:flex;gap:8px"><span style="color:#128C4A;font-weight:700">✓</span>Kujtesa për klientët</li><li style="display:flex;gap:8px"><span style="color:#128C4A;font-weight:700">✓</span>Kupton gegërisht</li><li style="display:flex;gap:8px"><span style="color:#128C4A;font-weight:700">✓</span>Çmimet, orari, lokacioni</li><li style="display:flex;gap:8px"><span style="color:#128C4A;font-weight:700">✓</span>Trajnim për biznesin tënd</li><li style="display:flex;gap:8px"><span style="color:#128C4A;font-weight:700">✓</span>Paneli me kalendar dhe statistika</li></ul>
 </div>
 </div>
 </section>
