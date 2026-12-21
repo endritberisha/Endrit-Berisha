@@ -52,7 +52,21 @@ input{font:inherit}
 .tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#86868b;min-width:80px;min-height:48px;justify-content:center}
 .tab.sel{color:#128C4A}
 .tab i{width:22px;height:22px;border:2.5px solid currentColor;border-radius:6px}
-.tab:nth-child(2) i{border-radius:8px;height:20px}.tab:nth-child(3) i{border-radius:50%}
+.tab i.ic-st{border:0;border-radius:0;background:linear-gradient(currentColor,currentColor) 2px 12px/4px 10px no-repeat,linear-gradient(currentColor,currentColor) 9px 5px/4px 17px no-repeat,linear-gradient(currentColor,currentColor) 16px 9px/4px 13px no-repeat}.tab:nth-child(3) i{border-radius:8px;height:20px}.tab:nth-child(4) i{border-radius:50%}
+.tab{min-width:70px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:#fff;border:1px solid #ececec;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.kpi b{font-size:30px;font-weight:800;letter-spacing:-0.03em}
+.kpi small{font-size:12px;font-weight:700}
+.up{color:#0d6e3a}.down{color:#c0262c}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar i{width:100%;border-radius:8px 8px 4px 4px;background:#cfe9d9;min-height:4px}
+.bar.top i{background:#128C4A}
+.bar span{font-size:11px;font-weight:700;color:#86868b}
+.seg{display:flex;background:#f5f5f7;border-radius:12px;padding:3px;font-size:14px;font-weight:700}
+.seg button{flex:1;padding:8px;border-radius:10px;color:#6e6e73;min-height:38px}
+.seg button.sel{background:#fff;color:#1d1d1f;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .dim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:10;display:none}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;display:none}
 .sheet>div>*{flex-shrink:0}
@@ -200,8 +214,8 @@ function render(){
     '<button class="fab" id="fab"><b style="font-size:22px">+</b> Termin</button>'+tabs();
   bind();
 }
-function tabs(){ return '<nav class="tabs"><div><button class="tab'+(tab==='cal'?' sel':'')+'" data-t="cal"><i></i>Kalendari</button><button class="tab'+(tab==='chat'?' sel':'')+'" data-t="chat"><i></i>Bisedat</button><button class="tab'+(tab==='biz'?' sel':'')+'" data-t="biz"><i></i>Biznesi</button></div></nav>'; }
-function bindTabs(){ app.querySelectorAll('[data-t]').forEach(function(b){ b.onclick=function(){ tab=b.dataset.t; if(tab==='cal') render(); else if(tab==='chat') renderChat(); else renderBiz(); }; }); }
+function tabs(){ return '<nav class="tabs"><div><button class="tab'+(tab==='cal'?' sel':'')+'" data-t="cal"><i></i>Kalendari</button><button class="tab'+(tab==='stats'?' sel':'')+'" data-t="stats"><i class="ic-st"></i>Statistika</button><button class="tab'+(tab==='chat'?' sel':'')+'" data-t="chat"><i></i>Bisedat</button><button class="tab'+(tab==='biz'?' sel':'')+'" data-t="biz"><i></i>Biznesi</button></div></nav>'; }
+function bindTabs(){ app.querySelectorAll('[data-t]').forEach(function(b){ b.onclick=function(){ tab=b.dataset.t; if(tab==='cal') render(); else if(tab==='chat') renderChat(); else if(tab==='stats') renderStats(); else renderBiz(); }; }); }
 function bind(){
   bindTabs();
   app.querySelectorAll('[data-d]').forEach(function(b){ b.onclick=function(){ sel=addDays(startOfDay(new Date()),+b.dataset.d); loadDay(); }; });
@@ -267,6 +281,61 @@ function moveSheet(a){
     sb.from('appointments').update({starts_at:t.toISOString(),ends_at:new Date(t.getTime()+dur).toISOString(),reminder_sent_at:null}).eq('id',a.id).then(function(r){ if(r.error){toast('Kjo orë sapo u zë.');loadDay();return;} closeSheet(); toast('U lëviz në '+hm(t)+'.'); loadDay(); }); }; });
 }
 
+
+var period='week';
+function periodRange(kind,back){ var t=startOfDay(new Date()), from, to;
+  if(kind==='week'){ var dow=(t.getDay()+6)%7; from=addDays(t,-dow); to=addDays(from,7); }
+  else { from=new Date(t.getFullYear(),t.getMonth(),1); to=new Date(t.getFullYear(),t.getMonth()+1,1); }
+  if(back){ if(kind==='week'){ from=addDays(from,-7); to=addDays(to,-7); } else { to=new Date(from); from=new Date(from.getFullYear(),from.getMonth()-1,1); } }
+  return {from:from,to:to}; }
+function renderStats(){
+  app.innerHTML='<div class="top"><p class="muted" style="font-size:13px;font-weight:600">'+esc(biz.name)+'</p><h1 class="h1">Statistika</h1><div class="seg"><button data-p="week" class="'+(period==='week'?'sel':'')+'">Kjo javë</button><button data-p="month" class="'+(period==='month'?'sel':'')+'">Ky muaj</button></div></div><div class="list"><div class="empty">Duke llogaritur…</div></div>'+tabs();
+  bindTabs(); app.querySelectorAll('[data-p]').forEach(function(b){ b.onclick=function(){ period=b.dataset.p; renderStats(); }; });
+  var cur=periodRange(period,false), prev=periodRange(period,true);
+  Promise.all([
+    sb.from('appointments').select('id,customer_id,customer_name,service_id,starts_at,source,status').eq('business_id',biz.id).gte('starts_at',prev.from.toISOString()).lt('starts_at',cur.to.toISOString()),
+    sb.from('appointments').select('customer_id').eq('business_id',biz.id).lt('starts_at',cur.from.toISOString())
+  ]).then(function(x){
+    if(tab!=='stats') return;
+    var all=x[0].data||[], before={}; (x[1].data||[]).forEach(function(a){ if(a.customer_id) before[a.customer_id]=1; });
+    var inR=function(a,r){ var d=new Date(a.starts_at); return d>=r.from&&d<r.to; };
+    var C=all.filter(function(a){return inR(a,cur);}), P=all.filter(function(a){return inR(a,prev);});
+    var live=function(L){ return L.filter(function(a){return a.status==='booked'||a.status==='done';}); };
+    var now=new Date(), price=function(a){ var v=svc(a.service_id); return v&&v.price!=null?+v.price:0; };
+    var earned=function(L){ return live(L).filter(function(a){ return a.status==='done'||new Date(a.starts_at)<now; }).reduce(function(s,a){return s+price(a);},0); };
+    var cL=live(C), pL=live(P), shoku=cL.filter(function(a){return a.source==='shoku';}).length, canc=C.filter(function(a){return a.status==='cancelled'||a.status==='no_show';}).length;
+    var cmp=function(a,b){ if(!b) return a?'<small class="up">e re këtë periudhë</small>':'<small class="muted">—</small>'; var d=Math.round((a-b)/b*100); return '<small class="'+(d>=0?'up':'down')+'">'+(d>=0?'▲ ':'▼ ')+Math.abs(d)+'% nga '+(period==='week'?'java':'muaji')+' e kaluar</small>'; };
+    var euro=function(n){ return (Math.round(n*10)/10).toString().replace('.',',')+'€'; };
+    // by weekday (Mon..Sun)
+    var wd=[0,0,0,0,0,0,0]; cL.forEach(function(a){ wd[(new Date(a.starts_at).getDay()+6)%7]++; }); var wmax=Math.max.apply(null,wd)||1, wtop=wd.indexOf(Math.max.apply(null,wd));
+    var names=['Hën','Mar','Mër','Enj','Pre','Sht','Die'];
+    var bars=wd.map(function(n,i){ return '<div class="bar'+(n&&i===wtop?' top':'')+'"><span style="color:#1d1d1f">'+(n||'')+'</span><i style="height:'+Math.max(4,n/wmax*90)+'px"></i><span>'+names[i]+'</span></div>'; }).join('');
+    // busiest hours
+    var hrs={}; cL.forEach(function(a){ var h=new Date(a.starts_at).getHours(); hrs[h]=(hrs[h]||0)+1; });
+    var topH=Object.keys(hrs).sort(function(a,b){return hrs[b]-hrs[a];}).slice(0,3);
+    // services
+    var sv={}; cL.forEach(function(a){ var v=svc(a.service_id); var k=v?v.name:'Pa shërbim'; sv[k]=(sv[k]||0)+1; });
+    var svL=Object.keys(sv).sort(function(a,b){return sv[b]-sv[a];});
+    // customers
+    var seen={}, newC=0, retC=0; cL.forEach(function(a){ if(!a.customer_id||seen[a.customer_id]) return; seen[a.customer_id]=1; if(before[a.customer_id]) retC++; else newC++; });
+    var body='';
+    if(!C.length&&!P.length){ body='<div class="empty">Ende s\'ka termine për të llogaritur. Kur të fillojnë rezervimet, këtu sheh si po ecën biznesi.</div>'; }
+    else {
+      body+='<div class="kpis">'+
+        '<div class="kpi"><span class="muted" style="font-size:13px;font-weight:600">Termine</span><b>'+cL.length+'</b>'+cmp(cL.length,pL.length)+'</div>'+
+        '<div class="kpi"><span class="muted" style="font-size:13px;font-weight:600">Të ardhura</span><b>'+euro(earned(C))+'</b>'+cmp(earned(C),earned(P))+'</div>'+
+        '<div class="kpi" style="background:#E9F9EF;border-color:#d6f1e1"><span style="font-size:13px;font-weight:700;color:#0d6e3a">Nga Shoku</span><b style="color:#0b3d22">'+shoku+'</b><small style="color:#0d6e3a">'+(cL.length?Math.round(shoku/cL.length*100):0)+'% e termineve</small></div>'+
+        '<div class="kpi"><span class="muted" style="font-size:13px;font-weight:600">Anulime</span><b>'+canc+'</b><small class="muted">'+(C.length?Math.round(canc/C.length*100):0)+'% e rezervimeve</small></div></div>';
+      if(shoku) body+='<div class="card" style="background:#0b3d22;border:0;color:#fff"><b style="font-size:17px">Shoku të kurseu rreth '+(shoku*3)+' minuta telefonata.</b><span style="font-size:13px;color:#b7e8c9">Llogaritur me rreth 3 minuta për çdo termin që e shënoi vetë.</span></div>';
+      body+='<span class="lbl" style="margin-top:10px">Ditët më të ngarkuara</span><div class="card"><div class="bars">'+bars+'</div></div>';
+      if(topH.length) body+='<span class="lbl" style="margin-top:10px">Orët më të kërkuara</span><div class="card">'+topH.map(function(h){return '<div class="kv"><span>'+h+':00 – '+(+h+1)+':00</span><b>'+hrs[h]+' termine</b></div>';}).join('')+'</div>';
+      if(svL.length) body+='<span class="lbl" style="margin-top:10px">Shërbimet</span><div class="card">'+svL.map(function(k){return '<div class="kv"><span>'+esc(k)+'</span><b>'+sv[k]+'</b></div>';}).join('')+'</div>';
+      if(newC+retC) body+='<span class="lbl" style="margin-top:10px">Klientët</span><div class="kpis"><div class="kpi"><span class="muted" style="font-size:13px;font-weight:600">Të rinj</span><b>'+newC+'</b></div><div class="kpi"><span class="muted" style="font-size:13px;font-weight:600">Që u kthyen</span><b>'+retC+'</b></div></div>';
+      body+='<p class="muted" style="font-size:12px;margin-top:8px">Të ardhurat llogariten nga çmimet e shërbimeve për terminet që kanë kaluar ose janë shënuar "Erdhi". Klientët numërohen vetëm kur kanë numër telefoni.</p>';
+    }
+    app.querySelector('.list').innerHTML=body;
+  });
+}
 function renderChat(){
   app.innerHTML='<div class="top"><p class="muted" style="font-size:13px;font-weight:600">'+esc(biz.name)+'</p><h1 class="h1">Bisedat</h1></div><div class="list"><div class="empty">Këtu do t\'i shohësh bisedat e Shokut me klientët, sapo të lidhet WhatsApp-i i biznesit.</div></div>'+tabs();
   bindTabs();
