@@ -119,7 +119,7 @@ h1,h2,h3,p{margin:0}
   var DEFAULT_CHIPS=['A ka termin nesër?','Termin nesër në 14:40','Termin të shtunën','Sa kushton qethja?','Deri kur jeni hapur?'];
   function book(ctx){
     var p=ctx.pending, k=p.day; busyOf(ctx,k).push(p.time); ctx.mine.push(k+' '+p.time); ctx.view=k;
-    var txt='U kry, e rezervova për **'+loc(ctx,k).charAt(0).toLowerCase()+loc(ctx,k).slice(1)+' në ora '+p.time+'**, për '+p.service+'. Të kujtoj një orë para.';
+    var txt='Rregull, të shënova për **'+loc(ctx,k).charAt(0).toLowerCase()+loc(ctx,k).slice(1)+' në ora '+p.time+'**, për '+p.service+'. Të kujtoj një orë para.';
     ctx.pending={}; ctx.offered=[];
     return {text:txt, chips:['Sa kushton larja?','Termin të premten','Faleminderit!']};
   }
