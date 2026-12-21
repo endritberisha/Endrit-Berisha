@@ -309,7 +309,7 @@ function renderStats(){
     // by weekday (Mon..Sun)
     var wd=[0,0,0,0,0,0,0]; cL.forEach(function(a){ wd[(new Date(a.starts_at).getDay()+6)%7]++; }); var wmax=Math.max.apply(null,wd)||1, wtop=wd.indexOf(Math.max.apply(null,wd));
     var names=['Hën','Mar','Mër','Enj','Pre','Sht','Die'];
-    var bars=wd.map(function(n,i){ return '<div class="bar'+(n&&i===wtop?' top':'')+'"><span style="color:#1d1d1f">'+(n||'')+'</span><i style="height:'+Math.max(4,n/wmax*90)+'px"></i><span>'+names[i]+'</span></div>'; }).join('');
+    var bars=wd.map(function(n,i){ return '<div class="bar'+(n&&n===wmax?' top':'')+'"><span style="color:#1d1d1f">'+(n||'')+'</span><i style="height:'+Math.max(4,n/wmax*90)+'px"></i><span>'+names[i]+'</span></div>'; }).join('');
     // busiest hours
     var hrs={}; cL.forEach(function(a){ var h=new Date(a.starts_at).getHours(); hrs[h]=(hrs[h]||0)+1; });
     var topH=Object.keys(hrs).sort(function(a,b){return hrs[b]-hrs[a];}).slice(0,3);
@@ -328,7 +328,7 @@ function renderStats(){
         '<div class="kpi"><span class="muted" style="font-size:13px;font-weight:600">Anulime</span><b>'+canc+'</b><small class="muted">'+(C.length?Math.round(canc/C.length*100):0)+'% e rezervimeve</small></div></div>';
       if(shoku) body+='<div class="card" style="background:#0b3d22;border:0;color:#fff"><b style="font-size:17px">Shoku të kurseu rreth '+(shoku*3)+' minuta telefonata.</b><span style="font-size:13px;color:#b7e8c9">Llogaritur me rreth 3 minuta për çdo termin që e shënoi vetë.</span></div>';
       body+='<span class="lbl" style="margin-top:10px">Ditët më të ngarkuara</span><div class="card"><div class="bars">'+bars+'</div></div>';
-      if(topH.length) body+='<span class="lbl" style="margin-top:10px">Orët më të kërkuara</span><div class="card">'+topH.map(function(h){return '<div class="kv"><span>'+h+':00 – '+(+h+1)+':00</span><b>'+hrs[h]+' termine</b></div>';}).join('')+'</div>';
+      if(topH.length) body+='<span class="lbl" style="margin-top:10px">Orët më të kërkuara</span><div class="card">'+topH.map(function(h){return '<div class="kv"><span>'+h+':00 – '+(+h+1)+':00</span><b>'+hrs[h]+(hrs[h]===1?' termin':' termine')+'</b></div>';}).join('')+'</div>';
       if(svL.length) body+='<span class="lbl" style="margin-top:10px">Shërbimet</span><div class="card">'+svL.map(function(k){return '<div class="kv"><span>'+esc(k)+'</span><b>'+sv[k]+'</b></div>';}).join('')+'</div>';
       if(newC+retC) body+='<span class="lbl" style="margin-top:10px">Klientët</span><div class="kpis"><div class="kpi"><span class="muted" style="font-size:13px;font-weight:600">Të rinj</span><b>'+newC+'</b></div><div class="kpi"><span class="muted" style="font-size:13px;font-weight:600">Që u kthyen</span><b>'+retC+'</b></div></div>';
       body+='<p class="muted" style="font-size:12px;margin-top:8px">Të ardhurat llogariten nga çmimet e shërbimeve për terminet që kanë kaluar ose janë shënuar "Erdhi". Klientët numërohen vetëm kur kanë numër telefoni.</p>';
