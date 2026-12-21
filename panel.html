@@ -125,14 +125,14 @@ function login(){
     if(!name){ app.innerHTML='<div class="login"><div>'+LOGO+'</div><h1 class="h1">Ky biznes nuk u gjet.</h1><p class="muted">Kontrollo linkun ose na shkruaj në WhatsApp.</p></div>'; return; }
     app.innerHTML='<div class="login"><div style="display:flex;align-items:center;gap:10px">'+LOGO+'<b style="font-size:22px;letter-spacing:-0.03em">shoku</b></div>'+
       '<div style="display:flex;flex-direction:column;gap:10px;margin-top:24px"><h1 style="font-size:32px;font-weight:800;letter-spacing:-0.03em;line-height:1.1">Mirë se erdhe,<br><span style="color:#128C4A">'+esc(name)+'</span></h1>'+
-      '<p class="muted" style="font-size:16px;line-height:1.45">Shkruaj emailin tënd. Të dërgojmë një link për t\'u futur.</p></div>'+
-      '<form id="lf" style="display:flex;flex-direction:column;gap:12px"><input class="inp" id="em" type="email" autocomplete="email" inputmode="email" placeholder="emaili@yt.com" required><button class="btn g" id="lb">Më dërgo linkun</button></form>'+
+      '<p class="muted" style="font-size:16px;line-height:1.45">Shkruaj emailin tënd. Të dërgojmë një kod për t\'u futur.</p></div>'+
+      '<form id="lf" style="display:flex;flex-direction:column;gap:12px"><input class="inp" id="em" type="email" autocomplete="email" inputmode="email" placeholder="emaili@yt.com" required><button class="btn g" id="lb">Më dërgo kodin</button></form>'+
       '<p class="muted" style="font-size:13px">Telefoni të mban mend. Herën tjetër hapet direkt.</p>'+
       '<p class="muted" style="margin-top:auto;font-size:12px;text-align:center">shoku.al/'+esc(slug)+'</p></div>';
     document.getElementById('lf').onsubmit=function(e){ e.preventDefault(); var b=document.getElementById('lb'); b.disabled=true; b.textContent='Duke dërguar…';
       sb.auth.signInWithOtp({email:document.getElementById('em').value.trim(),options:{emailRedirectTo:location.origin+'/'+slug}}).then(function(r){
-        if(r.error){ b.disabled=false; b.textContent='Më dërgo linkun'; toast('S\'u dërgua. Provo pas pak.'); return; }
-        app.querySelector('form').outerHTML='<div class="card"><b>Shiko emailin.</b><span class="muted" style="font-size:15px">Hape linkun që të dërguam, nga ky telefon.</span></div>';
+        if(r.error){ b.disabled=false; b.textContent='Më dërgo kodin'; toast('S\'u dërgua. Provo pas pak.'); return; }
+        var em=document.getElementById('em').value.trim();app.querySelector('form').outerHTML='<form id="cf" style="display:flex;flex-direction:column;gap:12px"><div class="card"><b>Shiko emailin.</b><span class="muted" style="font-size:15px">Shkruaje këtu kodin që të dërguam në '+esc(em)+'.</span></div>'+'<input class="inp" id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Kodi nga emaili" style="font-size:24px;font-weight:800;letter-spacing:.3em;text-align:center;height:64px" required>'+'<button class="btn g" id="cb">Hyr</button><button type="button" class="link" id="rs">Dërgoje kodin përsëri</button></form>';document.getElementById('cd').focus();document.getElementById('rs').onclick=function(){ location.reload(); };document.getElementById('cf').onsubmit=function(ev){ ev.preventDefault(); var cb=document.getElementById('cb'); cb.disabled=true; cb.textContent='Duke hyrë…';sb.auth.verifyOtp({email:em,token:document.getElementById('cd').value.replace(/\s/g,''),type:'email'}).then(function(v){if(v.error){ cb.disabled=false; cb.textContent='Hyr'; toast('Kodi nuk është i saktë ose ka skaduar.'); return; } loadBiz(); }); };
       }); };
   });
 }
