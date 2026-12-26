@@ -138,9 +138,9 @@ var STORES=['Viva Fresh','Maxi','Interex','Spar','Albi','Ben Af','Tjetër'];
 var S=load();
 if(!S.device){ S.device='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); }
 var PACKS=[
-  {id:'a',name:'Shporta',n:100,price:'0,99 €',trips:5},
-  {id:'b',name:'Karroca',n:300,price:'2,49 €',trips:15},
-  {id:'c',name:'Karroca plot',n:600,price:'2,99 €',trips:30,best:'Dyfish për vetëm +0,50 €'}
+  {id:'a',name:'Shporta',n:100,price:'1,49 €',trips:5},
+  {id:'b',name:'Karroca',n:250,price:'2,99 €',trips:12},
+  {id:'c',name:'Karroca plot',n:400,price:'3,49 €',trips:20,best:'+150 skenime për 0,50 €'}
 ], pick='c';
 function credits(){ return typeof S.credits==='number'?S.credits:null; }
 function setCredits(n){ if(typeof n==='number'&&n>=0){ S.credits=n; save(); pill(); } }
