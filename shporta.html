@@ -239,9 +239,9 @@ function planSheet(limit){
   open((limit?'<h2>I përdore 3 blerjet falas të këtij muaji</h2><p class="note" style="font-size:15px;margin:0 0 14px">Me Plus skenon pa kufi, e kontrollon çdo kupon dhe i sheh çmimet si ndryshojnë.</p>':'<h2>'+(plus?'Je në '+(S.plan.plan==='familja'?'Familja':'Plus')+' ✓':'Cart Total Plus')+'</h2>')+
     (plus?'<div class="group"><div class="kv"><span>Vlen deri më</span><b>'+e.getDate()+'.'+(e.getMonth()+1)+'.'+e.getFullYear()+'</b></div></div>':
     '<div class="group"><div class="kv"><span>Falas<span class="ea">3 blerje në muaj</span></span><b>0 €</b></div>'+
-    '<div class="kv"><span>Plus · 1 vit<span class="ea">Pa kufi, kontrolli i kuponit, historia e çmimeve</span></span><b>14,99 €</b></div>'+
-    '<div class="kv"><span>Familja · 1 vit<span class="ea">E njëjta, për deri në 5 telefona</span></span><b>24,99 €</b></div></div>'+
-    '<div class="row2"><a class="btn" style="text-decoration:none" href="'+wa('Plus për 1 vit (14,99€)')+'">Bli Plus</a><a class="btn soft" style="text-decoration:none" href="'+wa('Familja për 1 vit (24,99€)')+'">Bli Familja</a></div>'+
+    '<div class="kv"><span>Plus · 1 vit<span class="ea">Pa kufi, kontrolli i kuponit, historia e çmimeve · më pak se 0,70 € në muaj</span></span><b>7,99 €</b></div>'+
+    '<div class="kv"><span>Familja · 1 vit<span class="ea">E njëjta, për deri në 5 telefona · 1 € në muaj</span></span><b>11,99 €</b></div></div>'+
+    '<div class="row2"><a class="btn" style="text-decoration:none" href="'+wa('Plus për 1 vit (7,99€)')+'">Bli Plus</a><a class="btn soft" style="text-decoration:none" href="'+wa('Familja për 1 vit (11,99€)')+'">Bli Familja</a></div>'+
     '<p class="note">Na shkruan në WhatsApp, paguan me transfer ose cash dhe të dërgojmë kodin.</p>')+
     '<div class="sect"><span>'+(plus?'KE KOD TJETËR?':'KE KOD?')+'</span></div>'+
     '<form class="addrow" id="cf"><input id="ci" placeholder="CT-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button aria-label="Aktivizo">✓</button></form>');
