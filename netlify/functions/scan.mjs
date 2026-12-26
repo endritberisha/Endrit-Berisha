@@ -1,6 +1,6 @@
 // Cart Total – lexon çmimin nga fotoja e etiketës në raft (Netlify Function)
 // Përdor ANTHROPIC_API_KEY që është vendosur te Netlify.
-import { rpc } from './cart-redeem.mjs';
+import { rpc, wallet } from './cart-redeem.mjs';
 const MODEL = process.env.SCAN_MODEL || 'claude-haiku-5-5';
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
@@ -57,8 +57,9 @@ export default async (req) => {
   if (m[2].length > 2_400_000) return json({ error: 'too_big' }, 413);
 
   const receipt = body.kind === 'receipt';
-  const device = String(body.device || '').slice(0, 64);
-  if (device.length < 8) return json({ error: 'bad' }, 400);
+  let w; try { w = await wallet(req, body.device); } catch (e) { console.log(String(e)); return json({ error: 'db' }, 502); }
+  if (w.error) return json({ error: w.error }, w.status);
+  const device = w.id;
   const cost = receipt ? 5 : 1;
   let credits;
   try { credits = await rpc('cart_spend', { d: device, n: cost }); } catch (e) { console.log(String(e)); return json({ error: 'db' }, 502); }
