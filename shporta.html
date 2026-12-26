@@ -104,6 +104,13 @@ h1 em{font-style:normal;color:var(--g2)}
 .big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .big div{background:#fff;border:1px solid var(--sep);border-radius:20px;padding:14px 16px}
 .big span{font-size:13px;color:var(--mute);font-weight:600}.big b{display:block;font-size:26px;font-weight:800;letter-spacing:-.04em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chips .chip{margin:0}
+.chip.pay{background:var(--g);color:var(--dk)}
+.dock{background:linear-gradient(to top,var(--bg) 55%,rgba(245,245,247,0));padding-top:22px}
+.btn{min-height:54px}
+.wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+.it{padding:15px 16px}
+.step{height:34px}.step button{width:34px;height:34px}
 </style>
 </head>
 <body>
@@ -157,18 +164,17 @@ function render(){
   var cnt=S.items.reduce(function(s,i){return s+(i.unit==='copë'?i.qty:1);},0);
   var L=S.list, got=L.filter(function(l){return l.done;}).length;
   app.innerHTML='<h1>Shporta <em>ime</em></h1>'+
-    '<div class="hero'+(over?' over':'')+'"><div><span class="lbl">Për të paguar në arkë</span><div class="total">'+eur(t)+'</div><div class="meta"><b>'+cnt+'</b> produkte'+(b?(over?' · <b style="color:#ff8a80">'+eur(t-b)+' mbi buxhet</b>':' · <b>'+eur(b-t)+'</b> të mbetura'):'')+(saved()>0?'<br><span class="promo">Kursen '+eur(saved())+' me aksione</span>':'')+'</div>'+
-    '<button class="chip" id="st">📍 '+esc(S.store||'Zgjidh marketin')+' ▾</button></div>'+
+    '<div class="hero'+(over?' over':'')+'"><div><span class="lbl">Për të paguar në arkë</span><div class="total">'+eur(t)+'</div><div class="meta"><b>'+cnt+'</b> '+(cnt===1?'produkt':'produkte')+(b?(over?' · <b style="color:#ff8a80">'+eur(t-b)+' mbi buxhet</b>':' · <b>'+eur(b-t)+'</b> të mbetura'):'')+(saved()>0?'<br><span class="promo">Kursen '+eur(saved())+' me aksione</span>':'')+'</div>'+
+    '<div class="chips"><button class="chip" id="st">📍 '+esc(S.store||'Marketi')+' ▾</button>'+(S.items.length?'<button class="chip pay" id="done">Pagova ✓</button>':'')+'</div></div>'+
     '<button class="ring" id="bud" aria-label="Buxheti"><svg viewBox="0 0 84 84"><circle class="tr" cx="42" cy="42" r="36"/><circle class="pr" cx="42" cy="42" r="36" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pct))+'"/></svg><span>'+(b?Math.round(t/b*100)+'%':'Vendos<br>buxhet')+'</span></button></div>'+
     (L.length?'<button class="mini" id="gol"><span style="flex:1"><b>Lista: '+got+' nga '+L.length+' të marra</b><small>'+(L.length-got?esc(L.filter(function(l){return !l.done;}).slice(0,3).map(function(l){return l.name;}).join(', '))+(L.length-got>3?'…':''):'E more gjithçka 🎉')+'</small><div class="bar"><i style="width:'+(got/L.length*100)+'%"></i></div></span><span style="color:var(--g2);font-weight:800">›</span></button>':'')+
-    '<div class="sect"><span>NË SHPORTË</span>'+(S.items.length?'<span>'+S.items.length+' rreshta</span>':'')+'</div>'+
+    '<div class="sect"><span>NË SHPORTË</span>'+(S.items.length?'<button id="clr">Fshij krejt</button>':'')+'</div>'+
     '<div class="group">'+(S.items.length?S.items.map(function(i,ix){
       var w=i.unit!=='copë', ch=i.prev?(i.price-i.prev.price):0;
       return '<div class="it"><button class="nm" data-e="'+ix+'">'+esc(i.name)+'<span class="ea">'+(i.old?'<s>'+eur(i.old)+'</s> <span class="promo">'+eur(i.price)+'</span>':eur(i.price))+(w?' / '+i.unit:'')+(Math.abs(ch)>=0.01?' · <span class="'+(ch>0?'up':'down')+'">'+(ch>0?'▲ ':'▼ ')+eur(Math.abs(ch))+'</span>':'')+'</span></button>'+
         (w?'<span class="ea">'+String(i.qty).replace('.',',')+' '+i.unit+'</span>':'<div class="step"><button data-m="'+ix+'" aria-label="Më pak">−</button><span>'+i.qty+'</span><button data-p="'+ix+'" aria-label="Më shumë">+</button></div>')+
         '<span class="lt">'+eur(line(i))+'</span></div>';
-    }).join(''):'<div class="empty">Shporta është bosh.<br>Shtyp <b>Skeno çmimin</b> dhe fotografo etiketën në raft.</div>')+'</div>'+
-    (S.items.length?'<div class="row2"><button class="btn red" id="clr">Fshij</button><button class="btn green" id="done">Pagova në arkë</button></div>':'');
+    }).join(''):'<div class="empty">Shporta është bosh.<br>Shtyp <b>Skeno çmimin</b> dhe fotografo etiketën në raft.</div>')+'</div>';
   document.getElementById('bud').onclick=budgetSheet;
   document.getElementById('st').onclick=storeSheet;
   var g=document.getElementById('gol'); if(g) g.onclick=function(){ S.view='list'; save(); render(); };
