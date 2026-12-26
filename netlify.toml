@@ -2,14 +2,6 @@
   publish = "."
 
 [[redirects]]
-  from = "/demo/berber"
-  to = "/demo-berber.html"
-  status = 200
-[[redirects]]
-  from = "/demo/berber/"
-  to = "/demo-berber.html"
-  status = 200
-[[redirects]]
   from = "/privatesia"
   to = "/privatesia.html"
   status = 200
@@ -27,12 +19,16 @@
   status = 200
 [[redirects]]
   from = "/shporta"
-  to = "/shporta.html"
-  status = 200
+  to = "/"
+  status = 301
 [[redirects]]
   from = "/shporta/"
-  to = "/shporta.html"
-  status = 200
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/demo/*"
+  to = "/"
+  status = 301
 [[redirects]]
   from = "/berber/*"
   to = "/"

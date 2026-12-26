@@ -1,4 +1,4 @@
--- Cart Total – skenimet me kredite dhe llogaritë (email / Google)
+-- Shoku – skenimet me kredite dhe llogaritë (email / Google)
 -- Ngjite te Supabase → SQL Editor → Run. Mund ta ekzekutosh edhe dy herë, s'prish asgjë.
 
 create table if not exists cart_codes (
@@ -16,14 +16,15 @@ alter table cart_codes add column if not exists credits int not null default 200
 alter table cart_codes drop constraint if exists cart_codes_plan_check;
 alter table cart_codes enable row level security;
 
--- Çdo telefon ka "kuletën" e vet me skenime. Telefoni i ri merr 20 falas.
+-- Çdo telefon ka "kuletën" e vet me skenime. Telefoni i ri merr 5 falas.
 create table if not exists cart_wallets (
   device_id text primary key,
-  credits int not null default 20 check (credits >= 0),
+  credits int not null default 5 check (credits >= 0),
   used int not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table cart_wallets alter column credits set default 5;
 alter table cart_wallets add column if not exists bought int not null default 0;  -- skenime të blera me kod
 alter table cart_wallets enable row level security;
 -- Kuleta e telefonit: 'd…'. Kuleta e llogarisë: 'u:<id e përdoruesit>'.
@@ -32,7 +33,7 @@ alter table cart_wallets enable row level security;
 create or replace function cart_spend(d text, n int) returns int language plpgsql security definer set search_path = public as $$
 declare b int;
 begin
-  insert into cart_wallets(device_id, credits) values (d, case when d like 'u:%' then 0 else 20 end) on conflict (device_id) do nothing;
+  insert into cart_wallets(device_id, credits) values (d, case when d like 'u:%' then 0 else 5 end) on conflict (device_id) do nothing;
   update cart_wallets set credits = credits - n, used = used + greatest(n,0), updated_at = now()
     where device_id = d and credits >= n returning credits into b;
   return coalesce(b, -1);
@@ -46,14 +47,14 @@ begin
   if not found then return -1; end if;
   if r.redeemed_at is not null then return -2; end if;
   update cart_codes set redeemed_at = now(), device_id = d, devices = array[d] where code = c;
-  insert into cart_wallets(device_id, credits, bought) values (d, case when d like 'u:%' then 0 else 20 end + r.credits, r.credits)
+  insert into cart_wallets(device_id, credits, bought) values (d, case when d like 'u:%' then 0 else 5 end + r.credits, r.credits)
     on conflict (device_id) do update set credits = cart_wallets.credits + r.credits, bought = cart_wallets.bought + r.credits, updated_at = now()
     returning credits into b;
   return b;
 end $$;
 
--- Lidh telefonin me llogarinë. Llogaria e re merr gjithçka që ka telefoni (edhe 20 falas).
--- Llogaria ekzistuese merr vetëm skenimet e blera, që 20 falas të mos merren dy herë.
+-- Lidh telefonin me llogarinë. Llogaria e re merr gjithçka që ka telefoni (edhe 5 falas).
+-- Llogaria ekzistuese merr vetëm skenimet e blera, që 5 falas të mos merren dy herë.
 create or replace function cart_link(d text, u text) returns int language plpgsql security definer set search_path = public as $$
 declare w cart_wallets%rowtype; k text := 'u:' || u; b int; n int;
 begin
