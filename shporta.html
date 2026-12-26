@@ -111,6 +111,13 @@ h1 em{font-style:normal;color:var(--g2)}
 .wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .it{padding:15px 16px}
 .step{height:34px}.step button{width:34px;height:34px}
+.packs{display:flex;flex-direction:column;gap:8px}
+.pk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid var(--sep);border-radius:20px;padding:13px 16px}
+.pk.on{border-color:var(--g2);background:var(--mint)}
+.rd{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #c7c7cc;background:#fff}.pk.on .rd{border:7px solid var(--g2)}
+.pt{flex:1;display:flex;flex-direction:column;gap:1px}.pt b{font-size:17px;font-weight:800;letter-spacing:-.02em}.pt small{font-size:14px;color:#6e6e73}.pt strong{color:var(--ink)}
+.pt em{font-style:normal;font-size:13px;font-weight:700;color:var(--g2)}
+.pp{font-size:20px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -130,7 +137,11 @@ var K='carttotal.v1';
 var STORES=['Viva Fresh','Maxi','Interex','Spar','Albi','Ben Af','Tjetër'];
 var S=load();
 if(!S.device){ S.device='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); }
-var PACK={n:200,price:'1,99 €'};
+var PACKS=[
+  {id:'a',name:'Shporta',n:100,price:'0,99 €',trips:5},
+  {id:'b',name:'Karroca',n:300,price:'2,49 €',trips:15},
+  {id:'c',name:'Karroca plot',n:600,price:'2,99 €',trips:30,best:'Dyfish për vetëm +0,50 €'}
+], pick='c';
 function credits(){ return typeof S.credits==='number'?S.credits:null; }
 function setCredits(n){ if(typeof n==='number'&&n>=0){ S.credits=n; save(); pill(); } }
 function pill(){ var pp=document.getElementById('planpill'); var c=credits(); pp.textContent=c==null?'⚡ Skenimet':'⚡ '+c+' skenime'; pp.style.background=c!==null&&c<5?'#fff1e6':''; pp.style.color=c!==null&&c<5?'#b4500c':''; pp.onclick=function(){ buySheet(false); }; }
@@ -236,15 +247,22 @@ function tripSheet(t){ var d=new Date(t.at);
 
 function buySheet(empty){
   var c=credits();
-  var wa='https://wa.me/38345595939?text='+encodeURIComponent('Përshëndetje! Dua '+PACK.n+' skenime për Cart Total ('+PACK.price+').');
   open('<h2>'+(empty?'Të mbaruan skenimet':'Skenimet e tua')+'</h2>'+
-    '<div class="hero" style="grid-template-columns:1fr;margin-bottom:12px"><div><span class="lbl">Të mbetura</span><div class="total">'+(c==null?'…':c)+'</div><div class="meta">1 etiketë = 1 skenim · kontrolli i kuponit = 5</div></div></div>'+
-    '<div class="group"><div class="kv"><span>'+PACK.n+' skenime<span class="ea">Nuk skadojnë. Lista, totali dhe shtimi me dorë janë gjithmonë falas.</span></span><b>'+PACK.price+'</b></div></div>'+
-    '<div class="row2"><a class="btn" style="text-decoration:none" href="'+wa+'">Bli '+PACK.n+' skenime</a></div>'+
-    '<p class="note">Na shkruan në WhatsApp, paguan me transfer ose cash dhe të dërgojmë kodin.</p>'+
+    '<p class="note" style="font-size:15px;margin:-6px 0 14px">Të kanë mbetur <b style="color:var(--ink)">'+(c==null?'…':c)+'</b>. Zgjidh një paketë:</p>'+
+    '<div class="packs" role="radiogroup" aria-label="Paketat">'+PACKS.map(function(k){
+      return '<button class="pk" role="radio" data-k="'+k.id+'"><span class="rd"></span><span class="pt"><b>'+k.name+'</b><small><strong>'+k.n+' skenime</strong> · rreth '+k.trips+' blerje</small>'+(k.best?'<em>'+k.best+'</em>':'')+'</span><span class="pp">'+k.price+'</span></button>'; }).join('')+'</div>'+
+    '<a class="btn" style="width:100%;margin-top:14px;text-decoration:none" id="buy" target="_blank" rel="noopener"></a>'+
+    '<div class="sect"><span>ÇKA PËRFITON</span></div>'+
+    '<div class="group"><div class="kv"><span>Lexim i një etikete</span><b>1 skenim</b></div><div class="kv"><span>Kontroll i një kuponi</span><b>5 skenime</b></div><div class="kv"><span>Foto që s\'lexohet</span><b>Falas</b></div><div class="kv"><span>Lista, totali, shtimi me dorë</span><b>Falas</b></div></div>'+
+    '<p class="note">Pagesë një herë, pa abonim. Skenimet nuk skadojnë dhe vlejnë për këtë telefon. Një blerje = rreth 20 produkte. Paguan me transfer ose cash dhe të dërgojmë kodin në WhatsApp.</p>'+
     '<div class="sect"><span>KE KOD?</span></div>'+
     '<form class="addrow" id="cf"><input id="ci" placeholder="CT-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button aria-label="Aktivizo">✓</button></form>'+
     (empty?'<button class="btn soft" style="width:100%;margin-top:12px" id="man">Shto produktin me dorë</button>':''));
+  var sel=function(){ var k=PACKS.find(function(x){return x.id===pick;}), b=document.getElementById('buy');
+    sheet.querySelectorAll('[data-k]').forEach(function(x){ var on=x.dataset.k===pick; x.classList.toggle('on',on); x.setAttribute('aria-checked',on); });
+    b.textContent='Bli '+k.n+' skenime · '+k.price;
+    b.href='https://wa.me/38345595939?text='+encodeURIComponent('Përshëndetje! Dua paketën "'+k.name+'" për Cart Total: '+k.n+' skenime, '+k.price+'.'); };
+  sheet.querySelectorAll('[data-k]').forEach(function(x){ x.onclick=function(){ pick=x.dataset.k; sel(); }; }); sel();
   var m=document.getElementById('man'); if(m) m.onclick=function(){ close(); itemSheet(null,null); };
   document.getElementById('cf').onsubmit=function(ev){ ev.preventDefault(); var v=document.getElementById('ci').value.trim(); if(!v) return;
     fetch('/api/cart-redeem',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:v,device:S.device})}).then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
