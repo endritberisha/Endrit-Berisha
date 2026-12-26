@@ -1,0 +1,71 @@
+// Cart Total – lexon çmimin nga fotoja e etiketës në raft (Netlify Function)
+// Përdor ANTHROPIC_API_KEY që është vendosur te Netlify.
+const MODEL = process.env.SCAN_MODEL || 'claude-haiku-5-5';
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+
+const tool = {
+  name: 'etiketa',
+  description: 'Të dhënat e lexuara nga etiketa e çmimit në raft.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      found: { type: 'boolean', description: 'false nëse në foto s\'ka etiketë çmimi të lexueshme.' },
+      name: { type: 'string', description: 'Emri i produktit, i shkurtër dhe i qartë, p.sh. "Qumësht Vita 1L".' },
+      price: { type: 'number', description: 'Çmimi që paguhet për njësinë/copën, në euro. Nëse ka aksion, çmimi i aksionit.' },
+      old_price: { type: 'number', description: 'Çmimi i vjetër/i rregullt nëse etiketa tregon aksion.' },
+      by_weight: { type: 'boolean', description: 'true nëse çmimi është për kg/litër dhe produkti peshohet (fruta, perime, mish, djathë në peshë).' },
+      unit: { type: 'string', enum: ['copë', 'kg', 'l'], description: 'Për çka vlen çmimi.' },
+      confidence: { type: 'number', description: '0–1: sa i sigurt je për çmimin.' }
+    },
+    required: ['found']
+  }
+};
+
+const PROMPT = `Kjo është foto e etiketës së çmimit në raftin e një marketi në Kosovë (çmimet janë në euro, me presje dhjetore, p.sh. 1,29 €).
+Lexo emrin e produktit dhe çmimin. Rregulla:
+- Nëse ka çmim për copë dhe çmim për kg/l, merr çmimin për copë, përveç kur produkti shitet me peshë.
+- Nëse ka aksion, "price" është çmimi i aksionit dhe "old_price" i vjetri.
+- Mos shpik. Nëse çmimi s'lexohet, found=false.
+- Emrin shkruaje shkurt, në shqip si në etiketë, pa kode.`;
+
+export default async (req) => {
+  if (req.method !== 'POST') return json({ error: 'method' }, 405);
+  if (!process.env.ANTHROPIC_API_KEY) return json({ error: 'config' }, 500);
+  let body; try { body = await req.json(); } catch { return json({ error: 'bad' }, 400); }
+  const img = String(body.image || '');
+  const m = img.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) return json({ error: 'bad_image' }, 400);
+  if (m[2].length > 1_600_000) return json({ error: 'too_big' }, 413);
+
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: MODEL, max_tokens: 300,
+      tools: [tool], tool_choice: { type: 'tool', name: 'etiketa' },
+      messages: [{ role: 'user', content: [
+        { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } },
+        { type: 'text', text: PROMPT }
+      ] }]
+    })
+  });
+  if (!r.ok) { console.log('scan ai', r.status, (await r.text()).slice(0, 200)); return json({ error: 'ai' }, 502); }
+  const d = await r.json();
+  const out = (d.content || []).find((c) => c.type === 'tool_use');
+  const x = out && out.input;
+  if (!x || !x.found || !(x.price > 0)) return json({ found: false });
+  return json({
+    found: true,
+    name: String(x.name || 'Produkt').slice(0, 80),
+    price: Math.round(x.price * 100) / 100,
+    old_price: x.old_price > x.price ? Math.round(x.old_price * 100) / 100 : null,
+    by_weight: !!x.by_weight,
+    unit: ['copë', 'kg', 'l'].includes(x.unit) ? x.unit : 'copë',
+    confidence: typeof x.confidence === 'number' ? x.confidence : null
+  });
+};
+
+export const config = {
+  path: '/api/scan',
+  rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ['ip', 'domain'] }
+};

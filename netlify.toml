@@ -26,6 +26,14 @@
   to = "/kushtet.html"
   status = 200
 [[redirects]]
+  from = "/shporta"
+  to = "/shporta.html"
+  status = 200
+[[redirects]]
+  from = "/shporta/"
+  to = "/shporta.html"
+  status = 200
+[[redirects]]
   from = "/berber/*"
   to = "/"
   status = 301
