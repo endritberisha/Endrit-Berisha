@@ -28,6 +28,24 @@ Lexo emrin e produktit dhe çmimin. Rregulla:
 - Mos shpik. Nëse çmimi s'lexohet, found=false.
 - Emrin shkruaje shkurt, në shqip si në etiketë, pa kode.`;
 
+const rtool = {
+  name: 'kuponi',
+  description: 'Të dhënat e lexuara nga kuponi fiskal.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      found: { type: 'boolean' },
+      store: { type: 'string', description: 'Emri i marketit, nëse lexohet.' },
+      total: { type: 'number', description: 'Totali për pagesë në euro.' },
+      items: { type: 'array', items: { type: 'object', properties: {
+        name: { type: 'string' }, qty: { type: 'number', description: 'Sasia ose pesha.' },
+        unit_price: { type: 'number' }, line_total: { type: 'number' } }, required: ['name', 'line_total'] } }
+    },
+    required: ['found']
+  }
+};
+const RPROMPT = `Kjo është foto e një kuponi fiskal nga një market në Kosovë (euro, presje dhjetore). Lexo emrin e marketit, çdo artikull (emri, sasia, çmimi për njësi, totali i rreshtit) dhe totalin për pagesë. Mos shpik: nëse s'lexohet, found=false. Emrat shkruaji si në kupon.`;
+
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   if (!process.env.ANTHROPIC_API_KEY) return json({ error: 'config' }, 500);
@@ -35,17 +53,18 @@ export default async (req) => {
   const img = String(body.image || '');
   const m = img.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
   if (!m) return json({ error: 'bad_image' }, 400);
-  if (m[2].length > 1_600_000) return json({ error: 'too_big' }, 413);
+  if (m[2].length > 2_400_000) return json({ error: 'too_big' }, 413);
 
+  const receipt = body.kind === 'receipt';
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: MODEL, max_tokens: 300,
-      tools: [tool], tool_choice: { type: 'tool', name: 'etiketa' },
+      model: MODEL, max_tokens: receipt ? 2500 : 300,
+      tools: [receipt ? rtool : tool], tool_choice: { type: 'tool', name: receipt ? 'kuponi' : 'etiketa' },
       messages: [{ role: 'user', content: [
         { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } },
-        { type: 'text', text: PROMPT }
+        { type: 'text', text: receipt ? RPROMPT : PROMPT }
       ] }]
     })
   });
@@ -53,6 +72,12 @@ export default async (req) => {
   const d = await r.json();
   const out = (d.content || []).find((c) => c.type === 'tool_use');
   const x = out && out.input;
+  if (receipt) {
+    if (!x || !x.found) return json({ found: false });
+    const r2 = (n) => (typeof n === 'number' && isFinite(n) ? Math.round(n * 100) / 100 : null);
+    return json({ found: true, store: x.store ? String(x.store).slice(0, 60) : null, total: r2(x.total),
+      items: (Array.isArray(x.items) ? x.items : []).slice(0, 120).map((i) => ({ name: String(i.name || '').slice(0, 80), qty: r2(i.qty) || 1, unit_price: r2(i.unit_price), line_total: r2(i.line_total) })) });
+  }
   if (!x || !x.found || !(x.price > 0)) return json({ found: false });
   return json({
     found: true,
