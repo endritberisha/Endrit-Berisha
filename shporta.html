@@ -130,11 +130,12 @@ var K='carttotal.v1';
 var STORES=['Viva Fresh','Maxi','Interex','Spar','Albi','Ben Af','Tjetër'];
 var S=load();
 if(!S.device){ S.device='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); }
-var FREE=3;
-function isPlus(){ return !!(S.plan&&new Date(S.plan.exp)>new Date()); }
-function monthTrips(){ var m=new Date(); return S.trips.filter(function(t){ var d=new Date(t.at); return d.getMonth()===m.getMonth()&&d.getFullYear()===m.getFullYear(); }).length; }
-function blocked(){ return !isPlus()&&!S.items.length&&monthTrips()>=FREE; }
-function load(){ var d={items:[],list:[],budget:0,trips:[],prices:{},store:'',view:'cart',device:'',plan:null};
+var PACK={n:200,price:'1,99 €'};
+function credits(){ return typeof S.credits==='number'?S.credits:null; }
+function setCredits(n){ if(typeof n==='number'&&n>=0){ S.credits=n; save(); pill(); } }
+function pill(){ var pp=document.getElementById('planpill'); var c=credits(); pp.textContent=c==null?'⚡ Skenimet':'⚡ '+c+' skenime'; pp.style.background=c!==null&&c<5?'#fff1e6':''; pp.style.color=c!==null&&c<5?'#b4500c':''; pp.onclick=function(){ buySheet(false); }; }
+function balance(){ fetch('/api/cart-redeem',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device:S.device})}).then(function(r){return r.json();}).then(function(j){ setCredits(j.credits); }).catch(function(){}); }
+function load(){ var d={items:[],list:[],budget:0,trips:[],prices:{},store:'',view:'cart',device:'',credits:null};
   try{ var s=JSON.parse(localStorage.getItem(K)); if(s&&s.items){ for(var k in d) if(s[k]===undefined) s[k]=d[k]; return s; } }catch(e){} return d; }
 function save(){ try{ localStorage.setItem(K,JSON.stringify(S)); }catch(e){} }
 function eur(n){ return (Math.round(n*100)/100).toFixed(2).replace('.',',')+' €'; }
@@ -161,7 +162,7 @@ function tabbar(){ var open=S.list.filter(function(l){return !l.done;}).length;
 
 function render(){
   tabbar();
-  var pp=document.getElementById('planpill'); pp.textContent=isPlus()?(S.plan.plan==='familja'?'Familja ✓':'Plus ✓'):'Falas · '+Math.min(monthTrips(),FREE)+'/'+FREE; pp.onclick=planSheet;
+  pill();
   document.getElementById('dock').style.display=S.view==='cart'?'':'none';
   if(S.view==='list') return renderList();
   if(S.view==='hist') return renderHist();
@@ -233,22 +234,22 @@ function tripSheet(t){ var d=new Date(t.at);
 }
 
 
-function planSheet(limit){
-  var plus=isPlus(), e=plus?new Date(S.plan.exp):null;
-  var wa=function(t){ return 'https://wa.me/38345595939?text='+encodeURIComponent('Përshëndetje! Dua Cart Total '+t+'.'); };
-  open((limit?'<h2>I përdore 3 blerjet falas të këtij muaji</h2><p class="note" style="font-size:15px;margin:0 0 14px">Me Plus skenon pa kufi, e kontrollon çdo kupon dhe i sheh çmimet si ndryshojnë.</p>':'<h2>'+(plus?'Je në '+(S.plan.plan==='familja'?'Familja':'Plus')+' ✓':'Cart Total Plus')+'</h2>')+
-    (plus?'<div class="group"><div class="kv"><span>Vlen deri më</span><b>'+e.getDate()+'.'+(e.getMonth()+1)+'.'+e.getFullYear()+'</b></div></div>':
-    '<div class="group"><div class="kv"><span>Falas<span class="ea">3 blerje në muaj</span></span><b>0 €</b></div>'+
-    '<div class="kv"><span>Plus · 1 vit<span class="ea">Pa kufi, kontrolli i kuponit, historia e çmimeve · më pak se 0,70 € në muaj</span></span><b>7,99 €</b></div>'+
-    '<div class="kv"><span>Familja · 1 vit<span class="ea">E njëjta, për deri në 5 telefona · 1 € në muaj</span></span><b>11,99 €</b></div></div>'+
-    '<div class="row2"><a class="btn" style="text-decoration:none" href="'+wa('Plus për 1 vit (7,99€)')+'">Bli Plus</a><a class="btn soft" style="text-decoration:none" href="'+wa('Familja për 1 vit (11,99€)')+'">Bli Familja</a></div>'+
-    '<p class="note">Na shkruan në WhatsApp, paguan me transfer ose cash dhe të dërgojmë kodin.</p>')+
-    '<div class="sect"><span>'+(plus?'KE KOD TJETËR?':'KE KOD?')+'</span></div>'+
-    '<form class="addrow" id="cf"><input id="ci" placeholder="CT-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button aria-label="Aktivizo">✓</button></form>');
+function buySheet(empty){
+  var c=credits();
+  var wa='https://wa.me/38345595939?text='+encodeURIComponent('Përshëndetje! Dua '+PACK.n+' skenime për Cart Total ('+PACK.price+').');
+  open('<h2>'+(empty?'Të mbaruan skenimet':'Skenimet e tua')+'</h2>'+
+    '<div class="hero" style="grid-template-columns:1fr;margin-bottom:12px"><div><span class="lbl">Të mbetura</span><div class="total">'+(c==null?'…':c)+'</div><div class="meta">1 etiketë = 1 skenim · kontrolli i kuponit = 5</div></div></div>'+
+    '<div class="group"><div class="kv"><span>'+PACK.n+' skenime<span class="ea">Nuk skadojnë. Lista, totali dhe shtimi me dorë janë gjithmonë falas.</span></span><b>'+PACK.price+'</b></div></div>'+
+    '<div class="row2"><a class="btn" style="text-decoration:none" href="'+wa+'">Bli '+PACK.n+' skenime</a></div>'+
+    '<p class="note">Na shkruan në WhatsApp, paguan me transfer ose cash dhe të dërgojmë kodin.</p>'+
+    '<div class="sect"><span>KE KOD?</span></div>'+
+    '<form class="addrow" id="cf"><input id="ci" placeholder="CT-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button aria-label="Aktivizo">✓</button></form>'+
+    (empty?'<button class="btn soft" style="width:100%;margin-top:12px" id="man">Shto produktin me dorë</button>':''));
+  var m=document.getElementById('man'); if(m) m.onclick=function(){ close(); itemSheet(null,null); };
   document.getElementById('cf').onsubmit=function(ev){ ev.preventDefault(); var v=document.getElementById('ci').value.trim(); if(!v) return;
     fetch('/api/cart-redeem',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:v,device:S.device})}).then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
-      .then(function(x){ if(x.ok&&x.j.ok){ S.plan={plan:x.j.plan,exp:x.j.expires_at}; save(); close(); render(); toast((x.j.plan==='familja'?'Familja':'Plus')+' u aktivizua 🎉'); }
-        else toast(x.j.error==='used'?'Ky kod është përdorur në numrin maksimal të telefonave.':'Kodi s\'është i saktë.'); })
+      .then(function(x){ if(x.ok&&x.j.ok){ setCredits(x.j.credits); close(); render(); toast('U shtuan skenimet 🎉 Tash ke '+x.j.credits+'.'); }
+        else toast(x.j.error==='used'?'Ky kod është përdorur.':'Kodi s\'është i saktë.'); })
       .catch(function(){ toast('S\'ka lidhje. Provo prapë.'); }); };
 }
 function storeSheet(){
@@ -296,10 +297,10 @@ function finish(){
   S.items.forEach(function(i){ S.prices[key(i.name)]={price:i.price,at:Date.now(),store:S.store||''}; });
   S.items=[]; save();
   open('<div style="text-align:center;padding:6px 0 2px"><div style="font-size:50px">✅</div><h2>Blerja u ruajt</h2><p class="note" style="font-size:15px">Kuponi duhet të dalë <b style="color:var(--ink)">'+eur(t)+'</b>.</p></div>'+
-    '<button class="btn" style="width:100%;margin-top:14px" id="rc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Kontrollo kuponin</button>'+
+    '<button class="btn" style="width:100%;margin-top:14px" id="rc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Kontrollo kuponin · 5 skenime</button>'+
     '<button class="btn soft" style="width:100%;margin-top:10px" id="ok">Jo tash</button><p class="note" style="text-align:center">Fotografo kuponin fiskal dhe të tregoj nëse të kanë faturuar gabim.</p>');
   document.getElementById('ok').onclick=function(){ close(); render(); };
-  document.getElementById('rc').onclick=function(){ checkTrip=trip; document.getElementById('rcam').click(); };
+  document.getElementById('rc').onclick=function(){ if(credits()!==null&&credits()<5) return buySheet(true); checkTrip=trip; document.getElementById('rcam').click(); };
 }
 var checkTrip=null;
 
@@ -308,14 +309,15 @@ function shrink(file,max){ return new Promise(function(res,rej){
   img.onload=function(){ var m=max||1280, s=Math.min(1,m/Math.max(img.width,img.height)), c=document.createElement('canvas');
     c.width=Math.round(img.width*s); c.height=Math.round(img.height*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg',0.82)); };
   img.onerror=rej; img.src=u; }); }
-function post(data,kind){ return fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:data,kind:kind})}).then(function(r){ return r.json().then(function(j){ return {ok:r.ok,status:r.status,j:j}; }); }); }
+function post(data,kind){ return fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:data,kind:kind,device:S.device})}).then(function(r){ return r.json().then(function(j){ if(j&&typeof j.credits==='number') setCredits(j.credits); return {ok:r.ok,status:r.status,j:j}; }); }); }
 
-document.getElementById('scan').onclick=function(){ if(blocked()) return planSheet(true); document.getElementById('cam').click(); };
-document.getElementById('manual').onclick=function(){ if(blocked()) return planSheet(true); itemSheet(null,null); };
+document.getElementById('scan').onclick=function(){ if(credits()===0) return buySheet(true); document.getElementById('cam').click(); };
+document.getElementById('manual').onclick=function(){ itemSheet(null,null); };
 document.getElementById('cam').onchange=function(e){
   var f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return; var img;
   open('<div class="spin"></div><p class="note" style="text-align:center;font-size:15px;margin:0 0 22px">Po e lexoj çmimin…</p>');
   shrink(f).then(function(d){ img=d; return post(d,'label'); }).then(function(x){
+    if(x.status===402){ buySheet(true); return; }
     if(!x.ok){ close(); toast(x.status===429?'Shumë skanime njëherësh. Prit pak.':'S\'arrita ta lexoj. Provo prapë.'); return; }
     var j=x.j; if(!j.found){ itemSheet(null,null,img); toast('S\'e gjeta çmimin. Shkruaje vetë.'); return; }
     var w=j.by_weight&&j.unit!=='copë';
@@ -326,6 +328,7 @@ document.getElementById('rcam').onchange=function(e){
   var f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f||!checkTrip) return; var t=checkTrip;
   open('<div class="spin"></div><p class="note" style="text-align:center;font-size:15px;margin:0 0 22px">Po e krahasoj kuponin me shportën…</p>');
   shrink(f,1800).then(function(d){ return post(d,'receipt'); }).then(function(x){
+    if(x.status===402){ buySheet(true); return; }
     if(!x.ok||!x.j.found){ open('<h2>S\'e lexova kuponin</h2><p class="note" style="font-size:15px">Provo prapë me dritë më të mirë, me kuponin të shtrirë dhe krejt në foto.</p><button class="btn" style="width:100%;margin-top:14px" id="rt">Provo prapë</button>'); document.getElementById('rt').onclick=function(){ document.getElementById('rcam').click(); }; return; }
     var R=x.j, used={}, issues=[];
     (t.items||[]).forEach(function(i){
@@ -347,6 +350,7 @@ document.getElementById('rcam').onchange=function(e){
   }).catch(function(){ close(); toast('S\'ka lidhje. Provo prapë.'); });
 };
 render();
+balance();
 </script>
 </body>
 </html>

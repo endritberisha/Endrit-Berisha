@@ -1,5 +1,6 @@
 // Cart Total – lexon çmimin nga fotoja e etiketës në raft (Netlify Function)
 // Përdor ANTHROPIC_API_KEY që është vendosur te Netlify.
+import { rpc } from './cart-redeem.mjs';
 const MODEL = process.env.SCAN_MODEL || 'claude-haiku-5-5';
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
@@ -56,6 +57,13 @@ export default async (req) => {
   if (m[2].length > 2_400_000) return json({ error: 'too_big' }, 413);
 
   const receipt = body.kind === 'receipt';
+  const device = String(body.device || '').slice(0, 64);
+  if (device.length < 8) return json({ error: 'bad' }, 400);
+  const cost = receipt ? 5 : 1;
+  let credits;
+  try { credits = await rpc('cart_spend', { d: device, n: cost }); } catch (e) { console.log(String(e)); return json({ error: 'db' }, 502); }
+  if (credits < 0) return json({ error: 'no_credits', credits: await rpc('cart_spend', { d: device, n: 0 }).catch(() => 0) }, 402);
+  const refund = () => rpc('cart_spend', { d: device, n: -cost }).catch(() => null);
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
@@ -68,18 +76,19 @@ export default async (req) => {
       ] }]
     })
   });
-  if (!r.ok) { console.log('scan ai', r.status, (await r.text()).slice(0, 200)); return json({ error: 'ai' }, 502); }
+  if (!r.ok) { console.log('scan ai', r.status, (await r.text()).slice(0, 200)); await refund(); return json({ error: 'ai' }, 502); }
   const d = await r.json();
   const out = (d.content || []).find((c) => c.type === 'tool_use');
   const x = out && out.input;
   if (receipt) {
-    if (!x || !x.found) return json({ found: false });
+    if (!x || !x.found) { await refund(); return json({ found: false, credits: credits + cost }); }
     const r2 = (n) => (typeof n === 'number' && isFinite(n) ? Math.round(n * 100) / 100 : null);
-    return json({ found: true, store: x.store ? String(x.store).slice(0, 60) : null, total: r2(x.total),
+    return json({ credits, found: true, store: x.store ? String(x.store).slice(0, 60) : null, total: r2(x.total),
       items: (Array.isArray(x.items) ? x.items : []).slice(0, 120).map((i) => ({ name: String(i.name || '').slice(0, 80), qty: r2(i.qty) || 1, unit_price: r2(i.unit_price), line_total: r2(i.line_total) })) });
   }
-  if (!x || !x.found || !(x.price > 0)) return json({ found: false });
+  if (!x || !x.found || !(x.price > 0)) { await refund(); return json({ found: false, credits: credits + cost }); }
   return json({
+    credits,
     found: true,
     name: String(x.name || 'Produkt').slice(0, 80),
     price: Math.round(x.price * 100) / 100,
