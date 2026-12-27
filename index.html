@@ -207,6 +207,7 @@ h1{font-size:27px;line-height:1.16;font-weight:600;letter-spacing:-.035em;margin
 #manual{width:auto}
 .toast{width:max-content;font-size:14px;padding:10px 17px;top:calc(56px + env(safe-area-inset-top))}
 #gg{color:var(--ink);border-color:#dcdce0}#gg svg{width:20px;height:20px}
+.stores button{padding:0 14px;min-height:40px;font-weight:600;font-size:14px}
 /* navbar */
 .nb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom)/2);z-index:5;width:min(350px,calc(100% - 40px));height:62px;padding:0 7px;border-radius:999px;display:flex;align-items:center;background:rgba(255,255,255,.72);backdrop-filter:saturate(190%) blur(24px);-webkit-backdrop-filter:saturate(190%) blur(24px);border:1px solid rgba(255,255,255,.9);box-shadow:0 0 0 .5px rgba(0,0,0,.09),0 12px 34px rgba(11,61,34,.15)}
 .nb button{flex:1;height:48px;border:0;background:none;border-radius:999px;display:grid;place-items:center;padding:0;color:#1d1d1f;position:relative;transition:transform .15s}
@@ -321,7 +322,7 @@ function render(){
   var A=active(), todo=A?A.items.filter(function(l){return !l.done;}):[];
   app.innerHTML='<p class="dt">'+today()+'</p><h1>Përshëndetje,<br><em>'+(esc(fname())||'shok')+'!</em></h1>'+
     '<div class="hero'+(over?' over':'')+'"><div><span class="lbl">Për të paguar në arkë</span><div class="total">'+eur(t)+'</div><div class="meta"><b>'+cnt+'</b> '+(cnt===1?'produkt':'produkte')+(b?(over?' · <b style="color:#ff8a80">'+eur(t-b)+' mbi buxhet</b>':' · <b>'+eur(b-t)+'</b> të mbetura'):'')+(saved()>0?'<br><span class="promo">Kursen '+eur(saved())+' me aksione</span>':'')+'</div>'+
-    '<div class="chips"><button class="chip" id="st">📍 '+esc(S.store||'Marketi')+' ▾</button>'+(S.items.length?'<button class="chip pay" id="done">Pagova ✓</button>':'')+'</div></div>'+
+    (S.items.length?'<div class="chips"><button class="chip pay" id="done">Pagova ✓</button></div>':'')+'</div>'+
     '<button class="ring" id="bud" aria-label="Buxheti"><svg viewBox="0 0 84 84"><circle class="tr" cx="42" cy="42" r="36"/><circle class="pr" cx="42" cy="42" r="36" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pct))+'"/></svg><span>'+(b?Math.round(t/b*100)+'%':'Vendos<br>buxhet')+'</span></button></div>'+
     (A?'<div class="sect"><span>'+esc(A.name)+'<small>'+(A.items.length-todo.length)+' nga '+A.items.length+'</small></span><button id="lo1">Hiqe listën</button></div><div class="group">'+(todo.length?todo.map(function(l){ var e=est(l); return '<div class="chk"><button class="box" data-t="'+l.id+'" aria-label="Shëno si të marrë"></button><button class="nm" data-w="'+l.id+'">'+esc(l.name)+(l.qty>1?' ×'+l.qty:'')+(e?'<span class="ea">herën e fundit '+eur(e)+'</span>':'')+'</button><button class="sk" data-k1="'+l.id+'" aria-label="Skeno '+esc(l.name)+'">'+ic('scan')+'</button></div>'; }).join(''):'<div class="empty" style="padding:20px 0">I more krejt nga lista 🎉</div>')+'</div>'
       :S.lists.length?'<div class="sect" style="margin-bottom:0"><span>Blej me listë</span><button id="pl">Zgjidh listën</button></div>':'')+
@@ -333,7 +334,6 @@ function render(){
         '<span class="lt">'+eur(line(i))+'</span></div>';
     }).join(''):'<div class="empty"><b style="font-size:15px;font-weight:600">Shporta është bosh</b><br>Fotografo etiketën në raft dhe Shoku e mbledh totalin.<br><button class="btn sm" id="sc2">'+ic('scan')+'Skeno çmimin</button></div>')+'</div>'+(S.items.length?'<button class="txt" id="clr">Fshij krejt shportën</button>':'');
   document.getElementById('bud').onclick=budgetSheet;
-  document.getElementById('st').onclick=storeSheet;
   document.getElementById('manual').onclick=function(){ target=''; itemSheet(null,null); };
   var q=function(id,f){ var x=document.getElementById(id); if(x) x.onclick=f; };
   q('sc2',function(){ startScan(''); }); q('pl',pickList); q('lo1',function(){ S.active=''; save(); render(); });
@@ -582,10 +582,6 @@ function buySheet(empty,first){
   var m=document.getElementById('man'); if(m) m.onclick=function(){ close(); itemSheet(null,null); };
   redeemForm(function(){ close(); render(); });
 }
-function storeSheet(){
-  open('<h2>Ku po blen?</h2><div class="stores">'+STORES.map(function(s){return '<button class="'+(S.store===s?'on':'')+'" data-s="'+esc(s)+'">'+esc(s)+'</button>';}).join('')+'</div><p class="note">E ruajmë me blerjen, që ta shohësh ku shpenzon më shumë dhe si ndryshojnë çmimet.</p>');
-  sheet.querySelectorAll('[data-s]').forEach(function(x){ x.onclick=function(){ S.store=x.dataset.s; save(); close(); render(); }; });
-}
 function budgetSheet(){
   open('<h2>Buxheti për këtë blerje</h2><div><div class="f"><label>Buxheti</label><input id="bv" inputmode="decimal" placeholder="p.sh. 50" value="'+(S.budget?String(S.budget).replace('.',','):'')+'"></div></div><p class="note">Të paralajmëron kur shporta e kalon.</p><div class="row2"><button class="btn soft" id="b0">Pa buxhet</button><button class="btn" id="b1">Ruaj</button></div>');
   document.getElementById('b0').onclick=function(){ S.budget=0; save(); close(); render(); };
@@ -624,13 +620,16 @@ function itemSheet(it,ix,photo,scanned){
 
 function finish(){
   var t=total(), items=S.items.map(function(i){return {name:i.name,price:i.price,qty:i.qty,unit:i.unit};});
-  var trip={at:Date.now(),total:Math.round(t*100)/100,count:S.items.length,saved:Math.round(saved()*100)/100,store:S.store||'',items:items,errors:0};
+  var trip={at:Date.now(),total:Math.round(t*100)/100,count:S.items.length,saved:Math.round(saved()*100)/100,store:'',items:items,errors:0};
   S.trips.push(trip);
-  S.items.forEach(function(i){ S.prices[key(i.name)]={price:i.price,at:Date.now(),store:S.store||''}; });
+  S.items.forEach(function(i){ S.prices[key(i.name)]={price:i.price,at:Date.now(),store:''}; });
   S.items=[]; S.active=''; save();
   open('<div style="text-align:center;padding:6px 0 2px"><div style="font-size:50px">✅</div><h2>Blerja u ruajt</h2><p class="note" style="font-size:15px">Kuponi duhet të dalë <b style="color:var(--ink)">'+eur(t)+'</b>.</p></div>'+
     '<button class="btn" style="width:100%;margin-top:14px" id="rc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Kontrollo kuponin · 5 skenime</button>'+
-    '<button class="btn soft" style="width:100%;margin-top:10px" id="ok">Jo tash</button><p class="note" style="text-align:center">Fotografo kuponin fiskal dhe të tregoj nëse të kanë faturuar gabim.</p>');
+    '<button class="btn soft" style="width:100%;margin-top:10px" id="ok">Përfundo</button><p class="note" style="text-align:center">Fotografo kuponin fiskal dhe të tregoj nëse të kanë faturuar gabim.</p>'+
+    '<div class="sect"><span>Ku bleve?<small>nëse dëshiron</small></span></div><div class="stores">'+STORES.map(function(x){return '<button data-s="'+esc(x)+'" aria-pressed="false">'+esc(x)+'</button>';}).join('')+'</div>');
+  sheet.querySelectorAll('[data-s]').forEach(function(x){ x.onclick=function(){ trip.store=trip.store===x.dataset.s?'':x.dataset.s; items.forEach(function(i){ var p=S.prices[key(i.name)]; if(p) p.store=trip.store; }); save();
+    sheet.querySelectorAll('[data-s]').forEach(function(y){ var on=y.dataset.s===trip.store; y.className=on?'on':''; y.setAttribute('aria-pressed',on); }); }; });
   document.getElementById('ok').onclick=function(){ close(); render(); };
   document.getElementById('rc').onclick=function(){ if(credits()!==null&&credits()<5) return buySheet(true); checkTrip=trip; document.getElementById('rcam').click(); };
 }
