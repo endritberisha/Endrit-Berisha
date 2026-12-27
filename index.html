@@ -447,18 +447,29 @@ function stored(){ try{ var j=JSON.parse(localStorage.getItem(AK)); return j&&j.
 function getSB(){ if(!sbP) sbP=new Promise(function(res,rej){ var t=document.createElement('script'); t.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; t.onload=res; t.onerror=rej; document.head.appendChild(t); })
   .then(function(){ return fetch('/api/config'); }).then(function(r){return r.json();}).then(function(c){
     if(!c.url||!c.anonKey) throw new Error('config');
+    gid=c.google||'';
     sb=window.supabase.createClient(c.url,c.anonKey,{auth:{storageKey:AK,flowType:'implicit',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     sb.auth.onAuthStateChange(function(ev,ses){ var was=user&&user.id; user=ses?ses.user:stored(); if((user&&user.id)!==was&&ready) setTimeout(function(){ onUser(!!user); },0); });
     return fetch(c.url+'/auth/v1/settings',{headers:{apikey:c.anonKey}}).then(function(r){return r.json();}).then(function(j){ googleOn=!!(j.external&&j.external.google)&&!/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat/i.test(navigator.userAgent); }).catch(function(){}).then(function(){ return sb.auth.getSession(); });
   }).then(function(r){ user=r.data.session?r.data.session.user:stored(); return sb; }).catch(function(e){ sbP=null; throw e; });
   return sbP; }
 var ready=false;
-function initAuth(){ var back=/access_token=|error_description=/.test(location.hash); user=stored();
+// Hyrja me Google direkt nga shoku.al: Google e tregon domenin tonë, jo atë të Supabase.
+var gid='', GK='shoku-g';
+function rnd(){ var a=new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a,function(x){return ('0'+x.toString(16)).slice(-2);}).join(''); }
+function googleGo(){ if(!gid) return sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}}).then(function(r){ if(r.error) throw r.error; });
+  var n=rnd(), st=rnd(); localStorage.setItem(GK,JSON.stringify({n:n,s:st}));
+  return crypto.subtle.digest('SHA-256',new TextEncoder().encode(n)).then(function(b){ var h=Array.from(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');
+    location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:gid,redirect_uri:location.origin+'/',response_type:'id_token',scope:'openid email profile',nonce:h,state:st,prompt:'select_account'}); }); }
+function googleBack(q){ var k=null; try{ k=JSON.parse(localStorage.getItem(GK)); localStorage.removeItem(GK); }catch(e){}
+  if(!k||k.s!==q.get('state')) return Promise.reject(new Error('state'));
+  return sb.auth.signInWithIdToken({provider:'google',token:q.get('id_token'),nonce:k.n}).then(function(r){ if(r.error) throw r.error; user=r.data&&r.data.user||stored(); }); }
+function initAuth(){ var q=new URLSearchParams(location.hash.slice(1)), idt=!!q.get('id_token'), back=/access_token=|id_token=|error=|error_description=/.test(location.hash); user=stored();
   var done=function(){ ready=true; gate(); if(user) balance(); };
   if(!back&&!user) return done();
   if(user) gate(); else wall('load');
-  var err=/error_description=/.test(location.hash);
-  getSB().then(function(){ if(back) history.replaceState(null,'',location.pathname); if(user){ S.intro=1; S.view=back?'cart':S.view; save(); } if(err) toast('Hyrja s\'u krye. Provo prapë.'); }).catch(function(){}).then(done); }
+  var err=/error=|error_description=/.test(location.hash);
+  getSB().then(function(){ if(idt) return googleBack(q).catch(function(){ err=true; }); }).then(function(){ if(back) history.replaceState(null,'',location.pathname); if(user){ S.intro=1; S.view=back?'cart':S.view; save(); } if(err) toast('Hyrja s\'u krye. Provo prapë.'); }).catch(function(){}).then(done); }
 function onUser(inn){ S.credits=null; bal='load'; if(!inn){ save(); pill(); gate(); return; }
   var nm=S.pend&&S.pend.name; S.pend=null; S.intro=1; S.view='cart'; save();
   (!fname()&&nm?setName(nm).catch(function(){}):Promise.resolve()).then(function(){ gate(); scrollTo(0,0); balance(); if(fname()) toast('Mirë se erdhe, '+fname()+'! 🎉'); }); }
@@ -516,7 +527,7 @@ function wall(mode,em){
   H(up?'Krijo <em>llogarinë</em>':'Mirë se erdhe <em>prapë</em>',up?'5 skenimet e para i ke falas.':'Hyr me emailin që e ke regjistruar.','<div id="ggw"></div><form id="ef">'+(up?'<label for="nm">Emri</label><input id="nm" autocomplete="given-name" maxlength="40" required placeholder="p.sh. Arben">':'')+'<label for="em">Emaili</label><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="none" required placeholder="emri@email.com" value="'+esc(em||'')+'"><button class="btn" id="es">'+(up?'Regjistrohu':'Hyr')+'</button></form><p class="note">Pa fjalëkalim: të vjen një kod në email.'+(up?'<br>Duke u regjistruar, pranon <a href="/kushtet">Kushtet</a> dhe <a href="/privatesia">Privatësinë</a>.':'')+'</p><p class="sw">'+(up?'Ke llogari? <button id="sw">Hyr</button>':'S\'ke llogari? <button id="sw">Regjistrohu</button>')+'</p>');
   $('sw').onclick=function(){ wall(up?'in':'up',$('em').value.trim()); };
   getSB().then(function(){ var w=$('ggw'); if(!w||!googleOn||w.innerHTML) return; w.innerHTML='<button class="btn soft" id="gg"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Vazhdo me Google</button><div class="or"><span>ose me email</span></div>';
-    $('gg').onclick=function(){ $('gg').disabled=true; sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}}).then(function(r){ if(r.error){ $('gg').disabled=false; toast('Google s\'u hap. Provo me email.'); } }); }; }).catch(function(){});
+    $('gg').onclick=function(){ $('gg').disabled=true; googleGo().catch(function(){ if($('gg')) $('gg').disabled=false; toast('Google s\'u hap. Provo me email.'); }); }; }).catch(function(){});
   $('ef').onsubmit=function(e){ e.preventDefault(); var p={em:$('em').value.trim().toLowerCase(),name:up?$('nm').value.trim():'',up:up,at:Date.now()}, b=$('es'); if(up&&!p.name){ toast('Shkruaj emrin.'); return; }
     b.disabled=true; b.textContent='Duke dërguar…'; var back=function(m){ b.disabled=false; b.textContent=up?'Regjistrohu':'Hyr'; toast(m); };
     getSB().then(function(){ return sendCode(p); }).then(function(r){ if(!$('ef')) return;
