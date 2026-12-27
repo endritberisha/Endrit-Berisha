@@ -150,6 +150,29 @@ h1 em{font-style:normal;color:var(--g2)}
 .ln{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:0 16px;border:0;background:none;text-align:left;text-decoration:none;color:var(--ink);font-weight:600;position:relative}
 .ln+.ln::before{content:"";position:absolute;top:0;left:16px;right:16px;border-top:1px solid var(--sep)}
 .ln i{font-style:normal;color:#a1a1a6;font-size:20px}.ln.red span{color:var(--red)}
+#io{position:fixed;inset:0;height:100dvh;z-index:30;background:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.iot{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;width:100%;max-width:520px;margin:0 auto}.iot svg{height:26px;width:auto}
+.iot button{border:0;background:none;color:#6e6e73;font-weight:700;font-size:16px;min-height:44px;padding:0 4px}
+.iov{flex:1;min-height:0;overflow:hidden;width:100%;max-width:520px;margin:0 auto}.iok{display:flex;height:100%;transition:transform .38s cubic-bezier(.3,.7,.2,1)}
+.iok section{flex:none;width:100%;height:100%;padding:4px 20px 0;display:flex;flex-direction:column}
+.pn{flex:1;min-height:150px;border-radius:32px;position:relative;overflow:hidden;display:grid;place-items:center}
+.pn.l{background:#f0f0f3}.pn.d{background:var(--dk)}.pn.g{background:var(--g)}.pn.m{background:var(--mint)}
+#io h2{font-size:clamp(29px,8.4vw,36px);line-height:1.06;font-weight:800;letter-spacing:-.045em;margin:22px 0 10px}#io h2 em{font-style:normal;color:var(--g2)}
+.ip{font-size:17px;line-height:1.45;color:#55555a;margin:0;min-height:74px}
+.iob{width:100%;max-width:520px;margin:0 auto;padding:12px 20px 16px}.iob .btn{width:100%}.iob .btn+.btn{margin-top:10px}
+#iobt{min-height:120px;display:flex;flex-direction:column;justify-content:flex-end}
+.dots{display:flex;gap:7px;margin:0 0 -28px}.dots i{width:8px;height:8px;border-radius:4px;background:#d9d9de;transition:width .3s}.dots i.on{width:26px;background:var(--g2)}
+.tg{width:190px;background:#fff;border-radius:18px;overflow:hidden;transform:rotate(-4deg);box-shadow:0 18px 36px rgba(11,61,34,.2)}
+.tg div{background:var(--dk);color:#fff;font-weight:700;font-size:15px;padding:11px 16px}.tg p{margin:0;padding:14px 16px 18px;font-size:84px;font-weight:800;letter-spacing:-.06em;line-height:.9;display:flex}.tg sup{font-size:.42em;letter-spacing:-.03em;line-height:1;margin:.08em 0 0 .1em}
+.tg.s{position:absolute;left:8%;top:12%;width:136px;z-index:2}.tg.s p{font-size:58px;padding:10px 14px 14px}
+.ck{position:absolute;width:44px;height:44px;border:0 solid var(--g)}.ck.a{left:14%;top:12%;border-width:5px 0 0 5px;border-radius:16px 0 0 0}.ck.b{right:14%;top:12%;border-width:5px 5px 0 0;border-radius:0 16px 0 0}.ck.c{left:14%;bottom:12%;border-width:0 0 5px 5px;border-radius:0 0 0 16px}.ck.d{right:14%;bottom:12%;border-width:0 5px 5px 0;border-radius:0 0 16px 0}
+.rc{background:#fff;width:min(270px,80%);padding:16px 20px 24px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),90% 100%,80% calc(100% - 10px),70% 100%,60% calc(100% - 10px),50% 100%,40% calc(100% - 10px),30% 100%,20% calc(100% - 10px),10% 100%,0 calc(100% - 10px))}
+.rc p{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:6px 0;font-size:16px;font-weight:600}.rc p.tt{border-top:2px dashed #d2d2d7;margin-top:8px;padding-top:10px;font-weight:800}.rc .tt b{font-size:36px;letter-spacing:-.05em;line-height:1;color:var(--g2)}
+.rc .bad{background:#ffe9e6;color:#b3261e;margin:0 -10px;padding:6px 10px;border-radius:9px}
+.r1{transform:rotate(-2deg)}.r2{position:absolute;right:7%;bottom:12%;width:200px;transform:rotate(3deg)}
+.fv{text-align:center;color:var(--dk)}.fv b{display:block;font-size:150px;font-weight:800;letter-spacing:-.07em;line-height:.86;color:var(--g2)}.fv span{display:block;font-size:20px;font-weight:700;margin-top:12px}
+@media (max-height:620px){.ip{font-size:16px}.fv b{font-size:100px}.tg:not(.s){transform:rotate(-4deg) scale(.8)}.rc.r1{transform:rotate(-2deg) scale(.86)}.rc.r2{bottom:5%}.tg.s{top:6%;width:112px}.tg.s p{font-size:46px}.tg.s div{font-size:13px;padding:8px 12px}}
+@media (prefers-reduced-motion:reduce){.iok,.dots i{transition:none}}
 </style>
 </head>
 <body>
@@ -170,9 +193,9 @@ var STORES=['Viva Fresh','Maxi','Interex','Spar','Albi','Ben Af','Tjetër'];
 var S=load();
 if(!S.device){ S.device='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); }
 var PACKS=[
-  {id:'a',name:'Shporta',n:100,price:'1,49 €',trips:5},
-  {id:'b',name:'Karroca',n:250,price:'2,99 €',trips:12},
-  {id:'c',name:'Karroca plot',n:400,price:'3,49 €',trips:20,best:'+150 skenime për 0,50 €'}
+  {id:'a',name:'Sa për bukë',n:100,price:'1,49 €',trips:5},
+  {id:'b',name:'Për shpi',n:250,price:'2,99 €',trips:12},
+  {id:'c',name:'Dollapi plot',n:400,price:'3,49 €',trips:20,best:'+150 skenime për 0,50 €'}
 ], pick='c';
 function credits(){ return typeof S.credits==='number'?S.credits:null; }
 function setCredits(n){ if(typeof n==='number'&&n>=0){ S.credits=n; save(); pill(); } }
@@ -184,7 +207,7 @@ function paintStatus(){ var el=document.getElementById('cs'); if(!el) return; va
   if(c==null){ el.className='cs'; el.innerHTML='<div><span>Skenime të mbetura</span><small>Po e kontrolloj gjendjen…</small></div>'; return; }
   var t=Math.floor(c/20), k=Math.floor(c/5);
   el.className='cs'+(c<3?' low':''); el.innerHTML='<div><span>Skenime të mbetura</span><small>'+(c===0?(user?'Zgjidh një paketë për të vazhduar.':'Zgjidh një paketë ose hyr në llogari.'):t>=1?'Mjaftojnë për rreth '+t+(t===1?' blerje':' blerje')+'.':'Mjaftojnë për '+c+(c===1?' etiketë':' etiketa')+(k?' ose '+k+(k===1?' kupon':' kuponë'):'')+'.')+'</small></div><b>'+c+'</b>'; }
-function load(){ var d={items:[],list:[],budget:0,trips:[],prices:{},store:'',view:'cart',device:'',credits:null};
+function load(){ var d={items:[],list:[],budget:0,trips:[],prices:{},store:'',view:'cart',device:'',credits:null,intro:0,offer:0};
   try{ var s=JSON.parse(localStorage.getItem(K)); if(s&&s.items){ for(var k in d) if(s[k]===undefined) s[k]=d[k]; return s; } }catch(e){} return d; }
 function save(){ try{ localStorage.setItem(K,JSON.stringify(S)); }catch(e){} }
 function eur(n){ return (Math.round(n*100)/100).toFixed(2).replace('.',',')+' €'; }
@@ -305,13 +328,45 @@ function initAuth(){ var back=/access_token=|error_description=/.test(location.h
   if(!back&&!has) return Promise.resolve().then(done);
   var err=back&&/error_description=([^&]+)/.exec(location.hash);
   return getSB().then(function(){ if(back) history.replaceState(null,'',location.pathname); if(err) toast('Hyrja s\'u krye. Provo prapë.'); else if(back&&user) toast('Mirë se erdhe! 🎉'); }).catch(function(){}).then(done); }
-function onUser(inn){ S.credits=null; save(); pill(); balance(); if(S.view==='acc'){ render(); if(inn) toast('Mirë se erdhe! 🎉'); } }
+function onUser(inn){ S.credits=null; save(); pill(); balance(); if(inn&&goCart){ goCart=false; S.view='cart'; save(); render(); toast('Mirë se erdhe! 🎉'); } else if(S.view==='acc'){ render(); if(inn) toast('Mirë se erdhe! 🎉'); } }
 function api(url,body){ var h={'content-type':'application/json'};
   var go=function(){ return fetch(url,{method:'POST',headers:h,body:JSON.stringify(body)}); };
   if(!sb) return go();
   return sb.auth.getSession().then(function(r){ if(r.data.session) h.authorization='Bearer '+r.data.session.access_token; return go(); }); }
 var accShown;
 function paintAcc(){ var id=user?user.id:null; if(S.view==='acc'&&id!==accShown) renderAcc(); }
+
+// ---------- Hyrja e parë ----------
+var goCart=false;
+var SL=[
+ {c:'l',h:'Skeno çmimin<br><em>në raft.</em>',t:'Fotografo etiketën. Shoku e lexon çmimin dhe e shton në shportë.',
+  v:'<i class="ck a"></i><i class="ck b"></i><i class="ck c"></i><i class="ck d"></i><div class="tg"><div>Qumësht 1 L</div><p>0<sup>89 €</sup></p></div>'},
+ {c:'d',h:'Di sa paguan<br><em>para arkës.</em>',t:'Totali rritet me çdo produkt. Vendos buxhet dhe Shoku të lajmëron kur e kalon.',
+  v:'<div class="rc r1"><p><span>Bukë</span><b>0,60 €</b></p><p><span>Qumësht 1 L × 2</span><b>1,78 €</b></p><p><span>Vezë, 10 copë</span><b>1,99 €</b></p><p class="tt"><span>Totali</span><b>4,37 €</b></p></div>'},
+ {c:'g',h:'Arka gaboi?<br><em>Shoku e kap.</em>',t:'Në fund fotografo kuponin. Shoku e krahason me raftin dhe ta tregon ku s\'përputhet.',
+  v:'<div class="tg s"><div>Në raft</div><p>0<sup>89 €</sup></p></div><div class="rc r2"><p><span>Bukë</span><b>0,60</b></p><p class="bad"><span>Qumësht</span><b>0,99</b></p><p><span>Vezë</span><b>1,99</b></p></div>'},
+ {c:'m',h:'5 skenimet e para<br><em>i ke falas.</em>',t:'Regjistrohu që t\'i ruash skenimet edhe kur e ndërron telefonin, ose provoje menjëherë.',
+  v:'<div class="fv"><b>5</b><span>skenime falas</span></div>',end:1}];
+function intro(){
+  if(document.getElementById('io')) return;
+  var n=0, el=document.createElement('div'); el.id='io'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','Si punon Shoku');
+  el.innerHTML='<div class="iot"><span id="iol"></span><button id="ios">Kalo</button></div><div class="iov"><div class="iok">'+SL.map(function(x){ return '<section><div class="pn '+x.c+'">'+x.v+'</div><h2>'+x.h+'</h2><p class="ip">'+x.t+'</p></section>'; }).join('')+'</div></div><div class="iob"><div class="dots">'+SL.map(function(){return '<i></i>';}).join('')+'</div><div id="iobt"></div></div>';
+  document.body.appendChild(el); document.body.style.overflow='hidden';
+  document.getElementById('iol').innerHTML=document.querySelector('header a').innerHTML;
+  var track=el.querySelector('.iok'), sec=el.querySelectorAll('section'), rest=document.querySelectorAll('header,.wrap,.dock,.tabbar'); rest.forEach(function(x){ x.inert=true; });
+  var end=function(reg){ S.intro=1; save(); rest.forEach(function(x){ x.inert=false; }); document.body.style.overflow=''; el.remove(); goCart=!!reg&&!user; S.view=reg?'acc':'cart'; save(); render(); scrollTo(0,0); };
+  var go=function(k){ n=Math.max(0,Math.min(SL.length-1,k)); var last=n===SL.length-1;
+    track.style.transform='translateX(-'+n*100+'%)'; sec.forEach(function(x,q){ x.inert=q!==n; });
+    el.querySelectorAll('.dots i').forEach(function(x,q){ x.className=q===n?'on':''; });
+    document.getElementById('ios').style.visibility=last?'hidden':'';
+    document.getElementById('iobt').innerHTML=last?(user?'<button class="btn" id="iot">Fillo</button>':'<button class="btn" id="ior">Regjistrohu</button><button class="btn soft" id="iot">Provo 5 skenimet</button>'):'<button class="btn" id="ion">Vazhdo</button>';
+    var a=document.getElementById('ion'), b=document.getElementById('ior'), c=document.getElementById('iot');
+    if(a) a.onclick=function(){ go(n+1); }; if(b) b.onclick=function(){ end(true); }; if(c) c.onclick=function(){ end(false); }; };
+  document.getElementById('ios').onclick=function(){ go(SL.length-1); };
+  var x0=null; el.addEventListener('touchstart',function(e){ x0=e.touches[0].clientX; },{passive:true}); el.addEventListener('touchend',function(e){ if(x0==null) return; var d=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(d)>50) go(n+(d<0?1:-1)); });
+  el.addEventListener('keydown',function(e){ if(e.key==='ArrowRight') go(n+1); if(e.key==='ArrowLeft') go(n-1); });
+  go(0);
+}
 function accountSheet(){ close(); S.view='acc'; save(); render(); scrollTo(0,0); }
 function redeemForm(after){ var f=document.getElementById('cf'); f.onsubmit=function(ev){ ev.preventDefault(); var v=document.getElementById('ci').value.trim(); if(!v) return;
     api('/api/cart-redeem',{code:v,device:S.device}).then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
@@ -325,10 +380,11 @@ function renderAcc(){
     (user?'<div class="sect"><span>TË DHËNAT</span></div><div class="group">'+(user.user_metadata&&user.user_metadata.full_name?'<div class="kv"><span>Emri</span><b>'+esc(user.user_metadata.full_name)+'</b></div>':'')+'<div class="kv"><span>Emaili</span><b style="white-space:normal;overflow-wrap:anywhere;text-align:right">'+esc(user.email||'')+'</b></div></div><p class="note">Hyr me të njëjtin email në çdo telefon dhe skenimet i ke aty.</p>'
       :'<div class="sect"><span>HYR OSE REGJISTROHU</span></div><p class="note" style="font-size:15px;margin:0 6px 12px">Skenimet ruhen në llogarinë tënde, edhe kur e ndërron telefonin.</p><div id="au"><div class="spin"></div></div>')+
     code+
-    '<div class="sect"><span>TJERA</span></div><div class="group"><a class="ln" href="https://wa.me/38345595939" target="_blank" rel="noopener"><span>Na shkruaj në WhatsApp</span><i>›</i></a><a class="ln" href="/privatesia"><span>Privatësia</span><i>›</i></a><a class="ln" href="/kushtet"><span>Kushtet</span><i>›</i></a><button class="ln" id="wipe"><span>Fshij listën dhe blerjet nga telefoni</span><i>›</i></button>'+(user?'<button class="ln" id="lo"><span>Dil nga llogaria</span><i>›</i></button><button class="ln red" id="dl"><span>Fshij llogarinë</span><i>›</i></button>':'')+'</div>'+
+    '<div class="sect"><span>TJERA</span></div><div class="group"><button class="ln" id="how"><span>Si punon Shoku</span><i>›</i></button><a class="ln" href="https://wa.me/38345595939" target="_blank" rel="noopener"><span>Na shkruaj në WhatsApp</span><i>›</i></a><a class="ln" href="/privatesia"><span>Privatësia</span><i>›</i></a><a class="ln" href="/kushtet"><span>Kushtet</span><i>›</i></a><button class="ln" id="wipe"><span>Fshij listën dhe blerjet nga telefoni</span><i>›</i></button>'+(user?'<button class="ln" id="lo"><span>Dil nga llogaria</span><i>›</i></button><button class="ln red" id="dl"><span>Fshij llogarinë</span><i>›</i></button>':'')+'</div>'+
     '<p class="note" style="text-align:center;margin-top:18px">Lista, shporta dhe historia ruhen vetëm në këtë telefon.<br>© 2026 Shoku · Bambum Lab L.L.C.</p>';
   paintStatus(); redeemForm(paintStatus);
   document.getElementById('by').onclick=function(){ buySheet(false); };
+  document.getElementById('how').onclick=intro;
   document.getElementById('wipe').onclick=function(){ if(confirm('T\'i fshij listën, shportën dhe historinë e blerjeve nga ky telefon?')){ S.items=[]; S.list=[]; S.trips=[]; S.prices={}; S.budget=0; save(); render(); toast('U fshinë.'); } };
   if(user){
     document.getElementById('lo').onclick=function(){ sb.auth.signOut({scope:'local'}).then(function(){ toast('Dole nga llogaria.'); }); };
@@ -355,8 +411,9 @@ function codeForm(au,em){
   document.getElementById('kf').onsubmit=function(e){ e.preventDefault(); var b=document.getElementById('ks'), c=document.getElementById('ot').value.replace(/\D/g,''); b.disabled=true;
     sb.auth.verifyOtp({email:em,token:c,type:'email'}).then(function(r){ if(r.error){ b.disabled=false; toast('Kodi s\'është i saktë ose ka skaduar.'); } }); };
 }
-function buySheet(empty){
-  open('<h2>'+(empty?'Të mbaruan skenimet':'Skenimet e tua')+'</h2>'+
+function buySheet(empty,first){
+  open('<h2>'+(first?'I provove skenimet falas!':empty?'Të mbaruan skenimet':'Skenimet e tua')+'</h2>'+
+    (first?'<p class="note" style="font-size:15px;margin:-2px 4px 14px">Në shportë ke <b style="color:var(--ink)">'+eur(total())+'</b>. Zgjidh një paketë dhe vazhdo me skenu, ose shto me dorë falas.</p>':'')+
     '<div class="cs" id="cs" aria-live="polite"></div>'+(user?'':'<button class="lgn" id="lgn"><span><b>Hyr në llogari</b><small>Që të mos i humbësh skenimet kur e ndërron telefonin.</small></span><i>›</i></button>')+'<div class="sect" style="margin-top:18px"><span>ZGJIDH NJË PAKETË</span></div>'+
     '<div class="packs" role="radiogroup" aria-label="Paketat">'+PACKS.map(function(k){
       return '<button class="pk" role="radio" data-k="'+k.id+'"><span class="rd"></span><span class="pt"><b>'+k.name+'</b><small><strong>'+k.n+' skenime</strong> · rreth '+k.trips+' blerje</small>'+(k.best?'<em>'+k.best+'</em>':'')+'</span><span class="pp">'+k.price+'</span></button>'; }).join('')+'</div>'+
@@ -367,6 +424,7 @@ function buySheet(empty){
     '<div class="sect"><span>KE KOD?</span></div>'+
     '<form class="addrow" id="cf"><input id="ci" placeholder="CT-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button aria-label="Aktivizo">✓</button></form>'+
     (empty?'<button class="btn soft" style="width:100%;margin-top:12px" id="man">Shto produktin me dorë</button>':''));
+  if(first) document.getElementById('toast').style.display='none';
   paintStatus(); if(bal!=='load') balance();
   var lg=document.getElementById('lgn'); if(lg) lg.onclick=accountSheet;
   var sel=function(){ var k=PACKS.find(function(x){return x.id===pick;}), b=document.getElementById('buy');
@@ -387,7 +445,7 @@ function budgetSheet(){
   document.getElementById('b1').onclick=function(){ S.budget=num(document.getElementById('bv').value); save(); close(); render(); };
 }
 
-function itemSheet(it,ix,photo){
+function itemSheet(it,ix,photo,scanned){
   var isNew=ix==null; it=it||{name:'',price:0,qty:1,unit:'copë'};
   var w=it.unit!=='copë', prev=S.prices[key(it.name)];
   var hint='';
@@ -410,6 +468,7 @@ function itemSheet(it,ix,photo){
     var ticked=isNew?tickList(n):null;
     if(S.budget&&total()>S.budget) toast('Kujdes: e kalove buxhetin.'); else if(ticked) toast('✓ '+ticked+' u shënua në listë'); else if(isNew) toast('U shtua: '+eur(line(o)));
     save(); close(); render();
+    if(scanned&&bal==='ok'&&credits()===0&&!S.offer){ S.offer=1; save(); setTimeout(function(){ if(!ov.classList.contains('on')) buySheet(true,true); },1400); }
   };
   var c=document.getElementById('ic'); if(c) c.onclick=close;
   var d=document.getElementById('id'); if(d) d.onclick=function(){ S.items.splice(ix,1); save(); close(); render(); };
@@ -447,7 +506,7 @@ document.getElementById('cam').onchange=function(e){
     if(!x.ok){ close(); toast(x.status===429?'Shumë skanime njëherësh. Prit pak.':'S\'arrita ta lexoj. Provo prapë.'); return; }
     var j=x.j; if(!j.found){ itemSheet(null,null,img); toast('S\'e gjeta çmimin. Shkruaje vetë.'); return; }
     var w=j.by_weight&&j.unit!=='copë';
-    itemSheet({name:j.name,price:j.price,old:j.old_price,qty:1,unit:w?j.unit:'copë',low:j.confidence!=null&&j.confidence<0.7},null,img);
+    itemSheet({name:j.name,price:j.price,old:j.old_price,qty:1,unit:w?j.unit:'copë',low:j.confidence!=null&&j.confidence<0.7},null,img,true);
   }).catch(function(){ close(); toast('S\'ka lidhje. Provo prapë.'); });
 };
 document.getElementById('rcam').onchange=function(e){
@@ -475,8 +534,11 @@ document.getElementById('rcam').onchange=function(e){
     document.getElementById('ok2').onclick=function(){ close(); render(); };
   }).catch(function(){ close(); toast('S\'ka lidhje. Provo prapë.'); });
 };
+if(!S.intro&&(S.items.length||S.list.length||S.trips.length)){ S.intro=1; save(); }
+if(!S.intro) S.view='cart';
 render();
-initAuth().then(balance);
+if(!S.intro&&!/access_token=|error_description=/.test(location.hash)) intro();
+initAuth().then(function(){ if(user&&!S.intro){ S.intro=1; save(); } return balance(); });
 </script>
 <!-- Cloudflare Web Analytics --><script defer type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "515350c1110944e8b7deb1faa1df47fa"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
