@@ -1,7 +1,8 @@
 // Kontroll i shpejtë: a është lidhur databaza? Nuk tregon të dhëna, vetëm numra.
 export default async () => {
   const raw = process.env.SUPABASE_URL || '', url = raw ? new URL(raw.trim()).origin : '', key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const out = { supabase_url: !!url, service_key: !!key, anon_key: !!process.env.SUPABASE_ANON_KEY };
+  const out = { supabase_url: !!url, service_key: !!key, anon_key: !!process.env.SUPABASE_ANON_KEY,
+    paysera: Object.fromEntries(['PROJECT_ID', 'SIGN_PASSWORD', 'CLIENT_ID', 'CLIENT_SECRET'].map((k) => [k.toLowerCase(), !!(process.env['PAYSERA_' + k] || '').trim()])) };
   if (url && key) {
     try {
       const r = await fetch(url + '/rest/v1/businesses?select=id', { headers: { apikey: key, Authorization: 'Bearer ' + key, Prefer: 'count=exact', Range: '0-0' } });
