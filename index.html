@@ -448,7 +448,7 @@ function getSB(){ if(!sbP) sbP=new Promise(function(res,rej){ var t=document.cre
     if(!c.url||!c.anonKey) throw new Error('config');
     sb=window.supabase.createClient(c.url,c.anonKey,{auth:{storageKey:AK,flowType:'implicit',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     sb.auth.onAuthStateChange(function(ev,ses){ var was=user&&user.id; user=ses?ses.user:stored(); if((user&&user.id)!==was&&ready) setTimeout(function(){ onUser(!!user); },0); });
-    return fetch(c.url+'/auth/v1/settings',{headers:{apikey:c.anonKey}}).then(function(r){return r.json();}).then(function(j){ googleOn=!!(j.external&&j.external.google); }).catch(function(){}).then(function(){ return sb.auth.getSession(); });
+    return fetch(c.url+'/auth/v1/settings',{headers:{apikey:c.anonKey}}).then(function(r){return r.json();}).then(function(j){ googleOn=!!(j.external&&j.external.google)&&!/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat/i.test(navigator.userAgent); }).catch(function(){}).then(function(){ return sb.auth.getSession(); });
   }).then(function(r){ user=r.data.session?r.data.session.user:stored(); return sb; }).catch(function(e){ sbP=null; throw e; });
   return sbP; }
 var ready=false;
