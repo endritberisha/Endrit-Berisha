@@ -7,12 +7,12 @@ export async function rpc(fn, args) {
   const t = await r.text(); if (!r.ok) throw new Error('rpc ' + r.status + ' ' + t.slice(0, 200)); return JSON.parse(t);
 }
 const origin = () => new URL(String(process.env.SUPABASE_URL || '').trim()).origin;
-// Kuleta që përdoret: llogaria nëse përdoruesi është i kyçur, përndryshe telefoni. Kthen {id} ose {error, status}.
+// Kuleta që përdoret: gjithmonë e llogarisë; telefoni shërben që 5 falas të merren një herë. Kthen {id} ose {error, status}.
 export async function wallet(req, rawDevice) {
   const device = String(rawDevice || '');
   if (!/^d[a-z0-9]{7,60}$/.test(device)) return { error: 'bad', status: 400 };
   const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!token) return { id: device };
+  if (!token) return { error: 'auth', status: 401 }; // pa llogari s'ka skenime
   const u = await fetch(origin() + '/auth/v1/user', { headers: { apikey: process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY, authorization: 'Bearer ' + token } });
   if (!u.ok) return { error: 'auth', status: 401 };
   const user = await u.json();

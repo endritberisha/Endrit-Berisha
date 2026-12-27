@@ -8,6 +8,8 @@ export default async () => {
       out.db = r.ok ? 'ok' : 'error ' + r.status;
       out.businesses = Number((r.headers.get('content-range') || '').split('/')[1] || 0);
       if (!r.ok) out.detail = (await r.text()).slice(0, 200);
+      const c = await fetch(url + '/rest/v1/cart_wallets?select=credits&limit=1', { headers: { apikey: key, Authorization: 'Bearer ' + key } });
+      out.skenimet = c.ok ? 'ok' : 'mungon cart-total-kreditet.sql (' + c.status + ')';
     } catch (e) { out.db = 'unreachable'; }
   }
   return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
