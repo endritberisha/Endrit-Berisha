@@ -572,7 +572,7 @@ function tripSheet(t){ var d=new Date(t.at);
 // ---------- Llogaria (Supabase: email me kod ose Google) ----------
 var user=null, sb=null, sbP=null, AK='carttotal-auth', googleOn=false;
 function stored(){ try{ var j=JSON.parse(localStorage.getItem(AK)); return j&&j.user||null; }catch(e){ return null; } }
-function getSB(){ if(!sbP) sbP=new Promise(function(res,rej){ var t=document.createElement('script'); t.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; t.onload=res; t.onerror=rej; document.head.appendChild(t); })
+function getSB(){ if(!sbP) sbP=new Promise(function(res,rej){ var t=document.createElement('script'); t.src='/supabase-js.js'; t.onload=res; t.onerror=rej; document.head.appendChild(t); })
   .then(function(){ return fetch('/api/config'); }).then(function(r){return r.json();}).then(function(c){
     if(!c.url||!c.anonKey) throw new Error('config');
     gid=c.google||'';
