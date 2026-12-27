@@ -285,6 +285,10 @@ body:not(.shop) .wrap{padding-top:calc(16px + env(safe-area-inset-top))}.wrap>h1
 <div class="toast" id="toast"></div>
 <script>
 var K='carttotal.v1';
+// ---------- Statistikat: pa cookies, vetëm cila faqe u hap dhe nga erdhi vizita ----------
+var trS=(function(){ var u=new URLSearchParams(location.search).get('utm_source'), r=''; try{ r=document.referrer?new URL(document.referrer).hostname:''; }catch(e){} return u||(/(^|\.)(shoku\.al|paysera\.com)$|^accounts\.google\./.test(r)?'':r); })(), trL='';
+function trk(p,sheet){ if(!sheet&&p&&p===trL) return; if(p&&!sheet) trL=p; try{ if(localStorage.getItem('shoku-mos-numero')||!navigator.sendBeacon) return; navigator.sendBeacon('/api/hit',JSON.stringify({p:p||undefined,s:trS,a:navigator.standalone===true||matchMedia('(display-mode: standalone)').matches})); }catch(e){} }
+document.addEventListener('visibilitychange',function(){ if(document.hidden&&trL) trk(); });
 var STORES=['Viva Fresh','Maxi','Interex','Spar','Albi','Ben Af','Tjetër'];
 var S=load();
 snap();
@@ -418,6 +422,7 @@ function render(){
   if(!user) S.view='cart';
   if(S.view==='shop'&&!S.sess) S.view='cart';
   document.body.classList.toggle('shop',S.view==='shop');
+  if(user&&!document.getElementById('io')) trk({cart:'Ballina',shop:'Blerja',list:'Listat',hist:'Historia',acc:'Llogaria'}[S.view]);
   tabbar();
   pill();
   if(S.view==='list') return renderList();
@@ -612,6 +617,7 @@ var SL=[
   v:'<div class="fv"><b>5</b><span>skenime falas</span></div>',end:1}];
 function intro(){
   if(document.getElementById('io')) return;
+  trk('Prezantimi');
   var n=0, el=document.createElement('div'); el.id='io'; var wl=document.getElementById('wl'); if(wl) wl.remove(); el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','Si punon Shoku');
   el.innerHTML='<div class="iot"><span id="iol"></span><button id="ios">Kalo</button></div><div class="iov"><div class="iok">'+SL.map(function(x){ return '<section><div class="pn '+x.c+'">'+x.v+'</div><h2>'+x.h+'</h2><p class="ip">'+x.t+'</p></section>'; }).join('')+'</div></div><div class="iob"><div class="dots">'+SL.map(function(){return '<i></i>';}).join('')+'</div><div id="iobt"></div></div>';
   document.body.appendChild(el);
@@ -641,7 +647,7 @@ function lock(on){ document.querySelectorAll('header,.wrap,.nb,.dock').forEach(f
 // Pa llogari s'hyhet në aplikacion.
 function gate(){ if(user){ own(); var w=document.getElementById('wl'); if(!fname()){ wall('name'); return; } if(w) w.remove(); if(!document.getElementById('io')) lock(false); render(); setTimeout(showInbox,300); return; }
   close(); if(!S.intro) intro(); else wall(S.pend&&Date.now()-S.pend.at<36e5?'code':'up'); }
-function wall(mode,em){
+function wall(mode,em){ if(mode!=='load'&&mode!=='name') trk('Regjistrimi');
   var el=document.getElementById('wl'); if(!el){ el=document.createElement('div'); el.id='wl'; document.body.appendChild(el); } lock(true); el.scrollTop=0;
   var logo=document.querySelector('header a').innerHTML.replace('<svg','<svg class="lg"'), H=function(h,sub,b){ el.innerHTML='<div>'+logo+'<h1>'+h+'</h1><p class="sub">'+sub+'</p>'+b+'</div>'; }, $=function(id){ return document.getElementById(id); };
   if(mode==='load'){ el.innerHTML='<div>'+logo+'<div class="spin" style="margin-top:30vh"></div></div>'; return; }
@@ -690,6 +696,7 @@ function renderAcc(){
       api('/api/cart-account',{delete:true}).then(function(r){ return r.json().then(function(j){ if(r.ok){ blank(); S.owner=''; snap(); save(); } if(r.ok) return sb.auth.signOut({scope:'local'}).then(function(){ toast('Llogaria u fshi.'); }); toast(j.error==='business'?'Kjo llogari përdoret për një biznes. Na shkruaj në WhatsApp.':'S\'u fshi. Provo prapë.'); }); }).catch(function(){ toast('S\'ka lidhje. Provo prapë.'); }); };
 }
 function buySheet(empty,first){
+  trk('Paketat',1);
   open('<h2>'+(first?'I provove skenimet falas!':empty?'Të mbaruan skenimet':'Skenimet e tua')+'</h2>'+
     (first?'<p class="note" style="font-size:15px;margin:-2px 4px 14px">Në shportë ke <b style="color:var(--ink)">'+eur(total())+'</b>. Zgjidh një paketë dhe vazhdo me skenu, ose shto me dorë falas.</p>':'')+
     '<div class="cs" id="cs" aria-live="polite"></div>'+'<div class="sect" style="margin-top:18px"><span>Zgjidh një paketë</span></div>'+

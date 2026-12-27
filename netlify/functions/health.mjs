@@ -16,6 +16,8 @@ export default async () => {
       out.listat = l.ok ? 'ok' : 'mungon shoku-listat.sql (' + l.status + ')';
       const o = await fetch(url + '/rest/v1/cart_orders?select=status&limit=1', { headers: { apikey: key, Authorization: 'Bearer ' + key } });
       out.pagesat = o.ok ? 'ok' : 'mungon shoku-pagesat.sql (' + o.status + ')';
+      const v = await fetch(url + '/rest/v1/web_visits?select=id&limit=1', { headers: { apikey: key, Authorization: 'Bearer ' + key } });
+      out.statistikat = !v.ok ? 'mungon shoku-statistikat.sql (' + v.status + ')' : (process.env.ADMIN_EMAIL || '').trim() ? 'ok' : 'mungon ADMIN_EMAIL';
     } catch (e) { out.db = 'unreachable'; }
   }
   if (out.paysera.client_id && out.paysera.client_secret) out.paysera.lidhja = await token().then(() => 'ok', (e) => String(e.message).slice(0, 60));

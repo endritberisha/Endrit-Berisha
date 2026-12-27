@@ -18,6 +18,10 @@
   to = "/kushtet.html"
   status = 200
 [[redirects]]
+  from = "/statistikat"
+  to = "/statistikat.html"
+  status = 200
+[[redirects]]
   from = "/shporta"
   to = "/"
   status = 301
