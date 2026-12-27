@@ -268,6 +268,9 @@ body.shop .wrap{padding-top:18px;padding-bottom:calc(230px + env(safe-area-inset
 .lp{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:1px dashed #cfd6d2;background:none;border-radius:18px;min-height:50px;padding:0 16px;font-size:14px;font-weight:500;color:#55555a;text-align:left}.lp b{color:var(--g2);font-weight:600}
 @media (max-width:374px){.db #scan svg{display:none}.db button{font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){.ds .total.bp{animation:none}}
+/* pa logo lart: titulli në të njëjtin rresht me skenimet */
+body:not(.shop) header{position:absolute;left:0;right:0;top:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}body:not(.shop) header a{display:none}body:not(.shop) header nav{justify-content:flex-end;padding-top:14px}body:not(.shop) header .app-pill{pointer-events:auto}
+body:not(.shop) .wrap{padding-top:calc(16px + env(safe-area-inset-top))}.wrap>h1:first-child{padding-right:130px;margin-bottom:24px}.dt{margin:6px 130px 14px 0}.bk{margin-top:-4px}.bk+.lh{margin-top:14px}
 </style>
 </head>
 <body>
@@ -481,8 +484,8 @@ function suggest(L){ var f={}; S.trips.forEach(function(t){ (t.items||[]).forEac
   return Object.keys(f).sort(function(a,b){return f[b]-f[a];}).concat(['Bukë','Qumësht','Vezë','Ujë','Djathë','Domate','Vaj','Kafe']).filter(function(n,i,a){ return a.findIndex(function(x){return key(x)===key(n);})===i&&!L.items.some(function(l){return similar(l.name,n);}); }).slice(0,8); }
 function renderList(){ var L=S.lists.find(function(l){return l.id===S.lv;}); if(L) return renderOne(L);
   var app=document.getElementById('app');
-  app.innerHTML='<div class="lh"><h1 style="margin-bottom:22px">Listat <em>e mia</em></h1>'+(S.lists.length?'<button class="btn sm soft" id="nl" style="margin-top:-6px">+ Listë e re</button>':'')+'</div>'+
-    (S.lists.length?'<div class="group">'+S.lists.map(lcard).join('')+'</div>':'<div class="empty" style="padding:48px 10px"><b style="font-size:15px;font-weight:600">Bëje listën para se të shkosh</b><br>Fillo blerjen me të dhe Shoku ta tregon çka të ka mbetur.<br><button class="btn sm" id="nl">Krijo listën e parë</button></div>');
+  app.innerHTML='<h1>Listat <em>e mia</em></h1>'+
+    (S.lists.length?'<div class="group">'+S.lists.map(lcard).join('')+'</div><button class="btn soft" style="width:100%;margin-top:20px" id="nl">+ Listë e re</button>':'<div class="empty" style="padding:48px 10px"><b style="font-size:15px;font-weight:600">Bëje listën para se të shkosh</b><br>Fillo blerjen me të dhe Shoku ta tregon çka të ka mbetur.<br><button class="btn sm" id="nl">Krijo listën e parë</button></div>');
   document.getElementById('nl').onclick=function(){ nameSheet(); };
   app.querySelectorAll('[data-l]').forEach(function(x){ x.onclick=function(){ S.lv=x.dataset.l; save(); render(); scrollTo(0,0); }; }); }
 function renderOne(L){
@@ -644,7 +647,7 @@ function redeemForm(after){ var f=sheet.querySelector('#cf')||document.getElemen
       .catch(function(){ toast('S\'ka lidhje. Provo prapë.'); }); }; }
 function renderAcc(){
   var app=document.getElementById('app'), nm=user&&(user.user_metadata||{}).full_name||fname();
-  app.innerHTML='<div class="pf"><span class="av l">'+initial()+'</span><div><b>'+esc(nm)+'</b><small>'+esc(user&&user.email||'')+'</small></div><button class="btn sm soft" id="en">Ndrysho</button></div>'+
+  app.innerHTML='<h1>Llogaria <em>ime</em></h1><div class="pf"><span class="av l">'+initial()+'</span><div><b>'+esc(nm)+'</b><small>'+esc(user&&user.email||'')+'</small></div><button class="btn sm soft" id="en">Ndrysho</button></div>'+
     '<div class="cs" id="cs" aria-live="polite"></div><button class="btn" style="width:100%;margin-top:12px" id="by">Bli skenime</button>'+
     '<div class="sect"><span>Ke kod?</span></div><form class="addrow" id="cf"><input id="ci" aria-label="Kodi" placeholder="CT-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button aria-label="Aktivizo">✓</button></form>'+
     '<div class="sect"><span>Tjera</span></div><div class="group">'+(standalone()?'':'<button class="ln" id="ins"><span>Vendose si aplikacion në telefon</span><i>›</i></button>')+'<button class="ln" id="how"><span>Si punon Shoku</span><i>›</i></button><a class="ln" href="https://wa.me/38345595939" target="_blank" rel="noopener"><span>Na shkruaj në WhatsApp</span><i>›</i></a><a class="ln" href="/privatesia"><span>Privatësia</span><i>›</i></a><a class="ln" href="/kushtet"><span>Kushtet</span><i>›</i></a><button class="ln" id="wipe"><span>Fshij listat dhe blerjet</span><i>›</i></button><button class="ln" id="lo"><span>Dil nga llogaria</span><i>›</i></button><button class="ln red" id="dl"><span>Fshij llogarinë</span><i>›</i></button></div>'+
@@ -721,7 +724,7 @@ function itemSheet(it,ix,photo,scanned){
 
 function finish(){
   var t=total(), items=S.items.map(function(i){return {name:i.name,price:i.price,qty:i.qty,unit:i.unit};});
-  var trip={at:Date.now(),total:Math.round(t*100)/100,count:S.items.length,saved:Math.round(saved()*100)/100,store:'',items:items,errors:0};
+  var trip={at:Date.now(),total:Math.round(t*100)/100,count:S.items.reduce(function(s,i){return s+(i.unit==='copë'?i.qty:1);},0),saved:Math.round(saved()*100)/100,store:'',items:items,errors:0};
   S.trips.push(trip);
   S.items.forEach(function(i){ S.prices[key(i.name)]={price:i.price,at:Date.now(),store:''}; });
   S.items=[]; S.active=''; S.sess=0; S.view='cart'; save(); render(); scrollTo(0,0);
