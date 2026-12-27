@@ -1,3 +1,4 @@
+import { token } from './pay.mjs';
 // Kontroll i shpejtë: a është lidhur databaza? Nuk tregon të dhëna, vetëm numra.
 export default async () => {
   const raw = process.env.SUPABASE_URL || '', url = raw ? new URL(raw.trim()).origin : '', key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -13,8 +14,11 @@ export default async () => {
       out.skenimet = c.ok ? 'ok' : 'mungon cart-total-kreditet.sql (' + c.status + ')';
       const l = await fetch(url + '/rest/v1/cart_data?select=updated_at&limit=1', { headers: { apikey: key, Authorization: 'Bearer ' + key } });
       out.listat = l.ok ? 'ok' : 'mungon shoku-listat.sql (' + l.status + ')';
+      const o = await fetch(url + '/rest/v1/cart_orders?select=status&limit=1', { headers: { apikey: key, Authorization: 'Bearer ' + key } });
+      out.pagesat = o.ok ? 'ok' : 'mungon shoku-pagesat.sql (' + o.status + ')';
     } catch (e) { out.db = 'unreachable'; }
   }
+  if (out.paysera.client_id && out.paysera.client_secret) out.paysera.lidhja = await token().then(() => 'ok', (e) => String(e.message).slice(0, 60));
   return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 };
 export const config = { path: '/api/health' };

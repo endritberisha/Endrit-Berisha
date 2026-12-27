@@ -294,6 +294,31 @@ var PACKS=[
   {id:'b',name:'Shok i mirë',n:250,price:'2,99 €',trips:12},
   {id:'c',name:'Shok i ngushtë',n:400,price:'3,49 €',trips:20,best:'+150 skenime për 0,50 €'}
 ], pick='c';
+// ---------- Pagesa me Paysera ----------
+var PAY_LIVE=false, PK='shoku-pay', PT='shoku-prova', paying=false; // PAY_LIVE: ndrysho bashkë me LIVE te netlify/functions/pay.mjs
+if(location.hash==='#provo-pagesen'){ try{ localStorage.setItem(PT,'1'); }catch(e){} history.replaceState(null,'',location.pathname); }
+function payOn(){ try{ return PAY_LIVE||localStorage.getItem(PT)==='1'; }catch(e){ return PAY_LIVE; } }
+function payRef(v){ try{ if(v===undefined){ var j=JSON.parse(localStorage.getItem(PK)); return j&&Date.now()-j.t<36e5?j.r:''; } if(v) localStorage.setItem(PK,JSON.stringify({r:v,t:Date.now()})); else localStorage.removeItem(PK); }catch(e){} return ''; }
+function payGo(k,b){ var t=b.textContent; b.disabled=true; b.textContent='Po hapet pagesa…';
+  var back=function(m){ b.disabled=false; b.textContent=t; if(m) toast(m); };
+  api('/api/pay',{pack:k.id,device:S.device,test:!PAY_LIVE}).then(function(r){ return r.json(); }).then(function(j){ if(!/^https:/.test(j.url||'')) throw 0; payRef(j.ref); setTimeout(back,4000); location.href=j.url; })
+    .catch(function(){ back('Pagesa s\'u hap. Provo prapë pas pak.'); }); }
+// Pyet serverin derisa Paysera ta konfirmojë. Njoftimi i Paysera-s i shton skenimet edhe nëse faqja mbyllet.
+function payCheck(ref,show,tries){ if(paying||!user) return; paying=true; var n=0;
+  if(show) open('<div style="text-align:center;padding:26px 8px 10px" aria-live="polite"><h2>Po e konfirmojmë pagesën…</h2><p class="note">Zakonisht zgjat pak sekonda.</p></div>');
+  var end=function(h,p){ paying=false; if(!h) return; open('<div style="text-align:center;padding:26px 8px 10px" aria-live="polite"><h2>'+h+'</h2><p class="note" style="font-size:15px">'+p+'</p><button class="btn" style="width:100%;margin-top:18px" id="pok">Vazhdo</button></div>'); document.getElementById('pok').onclick=function(){ close(); render(); }; };
+  var step=function(){ n++; api('/api/pay',{check:ref,device:S.device}).then(function(r){ return r.json().then(function(j){ if(!r.ok&&r.status!==404) throw 0; return j; }); }).then(function(j){
+      if(j.status==='paid'){ payRef(''); bal='ok'; setCredits(j.credits); return end('Faleminderit! 🎉','U shtuan '+j.added+' skenime. Tash ke '+j.credits+'.'); }
+      if(j.error==='missing'||j.status==='canceled'){ payRef(''); return end(show?'Pagesa s\'u krye':'','Mund të provosh prapë kur të duash.'); }
+      throw 0; }).catch(function(){ if(n<tries) return setTimeout(step,2500); if(tries===1&&show){ return end('Pagesa s\'u përfundua','Mund të provosh prapë kur të duash.'); }
+        end(show?'Pagesa ende s\'është konfirmuar':'','Nëse ke paguar, skenimet shtohen vetë sapo ta konfirmojë Paysera. Nëse s\'vijnë, na shkruaj në WhatsApp me numrin '+ref+'.'); }); };
+  step(); }
+var payBack=(function(){ var q=new URLSearchParams(location.search), r=q.get('pagesa'); if(!r) return null; history.replaceState(null,'',location.pathname+location.hash); return /^SH-[A-F0-9]{16}$/.test(r)?{r:r,no:q.has('jo')}:null; })();
+function payReturn(){ if(payBack){ var p=payBack; payBack=null; if(user) return payCheck(p.r,true,p.no?1:16);
+    // iPhone: pagesa mund të kthehet në dritare tjetër, ku s'je i kyçur
+    var d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px'; d.innerHTML='<h2>'+(p.no?'Pagesa s\'u përfundua':'Kthehu te Shoku')+'</h2><p class="note" style="font-size:15px;max-width:300px">'+(p.no?'Mbylle këtë dritare dhe provo prapë.':'Mbylle këtë dritare. Skenimet të presin në aplikacion.')+'</p><button class="btn soft" style="margin-top:18px">Vazhdo këtu</button>'; d.querySelector('button').onclick=function(){ d.remove(); }; document.body.appendChild(d); return; }
+  if(user&&payRef()) payCheck(payRef(),false,1); }
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&ready&&user&&payRef()) payCheck(payRef(),false,3); });
 function credits(){ return typeof S.credits==='number'?S.credits:null; }
 function setCredits(n){ if(typeof n==='number'&&n>=0){ S.credits=n; save(); pill(); } }
 function pill(){ var pp=document.getElementById('planpill'); var c=credits(); pp.textContent=c==null?'⚡ Skenimet':'⚡ '+c+(c===1?' skenim':' skenime'); pp.style.background=c!==null&&c<3?'#fff1e6':''; pp.style.color=c!==null&&c<3?'#b4500c':''; pp.onclick=function(){ buySheet(false); }; var cr=document.getElementById('cr'); if(cr){ cr.textContent=c==null?'':'⚡'+c; cr.style.display=c==null?'none':''; } }
@@ -563,7 +588,7 @@ function googleBack(q){ var k=null; try{ k=JSON.parse(localStorage.getItem(GK));
   if(!k||k.s!==q.get('state')) return Promise.reject(new Error('state'));
   return sb.auth.signInWithIdToken({provider:'google',token:q.get('id_token'),nonce:k.n}).then(function(r){ if(r.error) throw r.error; user=r.data&&r.data.user||stored(); }); }
 function initAuth(){ var q=new URLSearchParams(location.hash.slice(1)), idt=!!q.get('id_token'), back=/access_token=|id_token=|error=|error_description=/.test(location.hash); user=stored();
-  var done=function(){ ready=true; gate(); if(user){ balance(); sync(); } };
+  var done=function(){ ready=true; gate(); if(user){ balance(); sync(); } payReturn(); };
   if(!back&&!user) return done();
   if(user) gate(); else wall('load');
   var err=/error=|error_description=/.test(location.hash);
@@ -670,10 +695,10 @@ function buySheet(empty,first){
     '<div class="cs" id="cs" aria-live="polite"></div>'+'<div class="sect" style="margin-top:18px"><span>Zgjidh një paketë</span></div>'+
     '<div class="packs" role="radiogroup" aria-label="Paketat">'+PACKS.map(function(k){
       return '<button class="pk" role="radio" data-k="'+k.id+'"><span class="rd"></span><span class="pt"><b>'+k.name+'</b><small><strong>'+k.n+' skenime</strong> · rreth '+k.trips+' blerje</small>'+(k.best?'<em>'+k.best+'</em>':'')+'</span><span class="pp">'+k.price+'</span></button>'; }).join('')+'</div>'+
-    '<a class="btn" style="width:100%;margin-top:14px;text-decoration:none" id="buy" target="_blank" rel="noopener"></a>'+
+    '<a class="btn" style="width:100%;margin-top:14px;text-decoration:none" id="buy" target="_blank" rel="noopener"></a>'+(payOn()?'<a class="note" style="display:block;text-align:center;padding:12px;margin:0;color:var(--g2)" id="wab" target="_blank" rel="noopener">Paguaj me transfer ose cash</a>':'')+
     '<div class="sect"><span>Çka përfiton</span></div>'+
     '<div class="group"><div class="kv"><span>Lexim i një etikete</span><b>1 skenim</b></div><div class="kv"><span>Kontroll i një kuponi</span><b>5 skenime</b></div><div class="kv"><span>Foto që s\'lexohet</span><b>Falas</b></div><div class="kv"><span>Lista, totali, shtimi me dorë</span><b>Falas</b></div></div>'+
-    '<p class="note">Pagesë një herë, pa abonim. Skenimet nuk skadojnë dhe janë në llogarinë tënde. Një blerje = rreth 20 produkte. Paguan me transfer ose cash dhe të dërgojmë kodin në WhatsApp.</p>'+
+    '<p class="note">Pagesë një herë, pa abonim. Skenimet nuk skadojnë dhe janë në llogarinë tënde. Një blerje = rreth 20 produkte. '+(payOn()?'Pagesa online kryhet te Paysera dhe skenimet shtohen vetë. Me blerjen pranon <a href="/kushtet">Kushtet</a>.':'Paguan me transfer ose cash dhe të dërgojmë kodin në WhatsApp.')+'</p>'+
     '<div class="sect"><span>Ke kod?</span></div>'+
     '<form class="addrow" id="cf"><input id="ci" placeholder="CT-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button aria-label="Aktivizo">✓</button></form>'+
     (empty?'<button class="btn soft" style="width:100%;margin-top:12px" id="man">Shto produktin me dorë</button>':''));
@@ -682,7 +707,8 @@ function buySheet(empty,first){
   var sel=function(){ var k=PACKS.find(function(x){return x.id===pick;}), b=document.getElementById('buy');
     sheet.querySelectorAll('[data-k]').forEach(function(x){ var on=x.dataset.k===pick; x.classList.toggle('on',on); x.setAttribute('aria-checked',on); });
     b.textContent='Bli '+k.n+' skenime · '+k.price;
-    b.href='https://wa.me/38345595939?text='+encodeURIComponent('Përshëndetje! Dua paketën "'+k.name+'" te Shoku: '+k.n+' skenime, '+k.price+'.'); };
+    var wa='https://wa.me/38345595939?text='+encodeURIComponent('Përshëndetje! Dua paketën "'+k.name+'" te Shoku: '+k.n+' skenime, '+k.price+'.');
+    if(payOn()){ document.getElementById('wab').href=wa; b.removeAttribute('target'); b.href='#'; b.onclick=function(e){ e.preventDefault(); if(!b.disabled) payGo(k,b); }; } else b.href=wa; };
   sheet.querySelectorAll('[data-k]').forEach(function(x){ x.onclick=function(){ pick=x.dataset.k; sel(); }; }); sel();
   var m=document.getElementById('man'); if(m) m.onclick=function(){ close(); itemSheet(null,null); };
   redeemForm(function(){ close(); render(); });
