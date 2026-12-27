@@ -10,6 +10,8 @@ export default async () => {
       if (!r.ok) out.detail = (await r.text()).slice(0, 200);
       const c = await fetch(url + '/rest/v1/cart_wallets?select=credits&limit=1', { headers: { apikey: key, Authorization: 'Bearer ' + key } });
       out.skenimet = c.ok ? 'ok' : 'mungon cart-total-kreditet.sql (' + c.status + ')';
+      const l = await fetch(url + '/rest/v1/cart_data?select=updated_at&limit=1', { headers: { apikey: key, Authorization: 'Bearer ' + key } });
+      out.listat = l.ok ? 'ok' : 'mungon shoku-listat.sql (' + l.status + ')';
     } catch (e) { out.db = 'unreachable'; }
   }
   return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });

@@ -1,6 +1,6 @@
 // Shoku: aplikacioni hapet edhe me rrjet të dobët në market. Rrjeti i pari, kopja e ruajtur vetëm kur s'ka lidhje.
-const C = 'shoku-1';
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(['/', '/shoku-180.png'])).then(() => self.skipWaiting())); });
+const C = 'shoku-2';
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(['/', '/shoku-app-180.png'])).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 const save = (key, r) => { if (r.ok) { const k = r.clone(); caches.open(C).then((c) => c.put(key, k)); } return r; };
 self.addEventListener('fetch', (e) => {
