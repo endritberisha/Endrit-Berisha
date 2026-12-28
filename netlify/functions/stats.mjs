@@ -1,4 +1,5 @@
 // Shoku – statistikat, vetëm për emailin te ADMIN_EMAIL (Netlify). Mund të ketë disa, të ndarë me presje.
+import crypto from 'node:crypto';
 import { rpc } from './cart-redeem.mjs';
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const PER = 200;
@@ -15,6 +16,19 @@ async function clients(page) {
   const list = us.map((u) => { const m = u.user_metadata || {}, x = w[u.id]; return { name: String(m.full_name || m.name || '').slice(0, 60), email: u.email || '', at: u.created_at, last: u.last_sign_in_at || null, ok: !!u.email_confirmed_at, credits: x ? x.credits : null, used: x ? x.used : 0, bought: x ? x.bought : 0 }; });
   return { list: list.sort((a, b) => (a.at < b.at ? 1 : -1)), more: us.length === PER };
 }
+// Llogaria për kontrollorët e Paysera-s (shoku.al/test). Vetëm ky email; fjalëkalimi i ri shihet një herë dhe nuk ruhet te ne.
+const TESTER = 'paysera@shoku.al';
+async function tester(act) {
+  const base = new URL(String(process.env.SUPABASE_URL).trim()).origin, key = String(process.env.SUPABASE_SERVICE_ROLE_KEY).trim();
+  const call = async (path, method = 'GET', body) => { const r = await fetch(base + path, { method, headers: { apikey: key, authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: body && JSON.stringify(body) }); if (!r.ok) throw new Error('tester ' + method + ' ' + r.status + ' ' + (await r.text()).slice(0, 150)); const t = await r.text(); return t ? JSON.parse(t) : {}; };
+  let u = null;
+  for (let p = 1; p < 50 && !u; p++) { const l = (await call('/auth/v1/admin/users?page=' + p + '&per_page=' + PER)).users || []; u = l.find((x) => x.email === TESTER); if (l.length < PER) break; }
+  if (act === 'delete') { if (u) { await call('/auth/v1/admin/users/' + u.id, 'DELETE'); await call('/rest/v1/cart_wallets?device_id=eq.' + encodeURIComponent('u:' + u.id), 'DELETE'); } return { exists: false }; }
+  if (act !== 'create') return { exists: !!u };
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789', password = Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => A[crypto.randomInt(A.length)]).join('')).join('-');
+  if (u) await call('/auth/v1/admin/users/' + u.id, 'PUT', { password, email_confirm: true }); else await call('/auth/v1/admin/users', 'POST', { email: TESTER, password, email_confirm: true, user_metadata: { full_name: 'Test' } });
+  return { exists: true, email: TESTER, password };
+}
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   const admins = String(process.env.ADMIN_EMAIL || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
@@ -25,6 +39,7 @@ export default async (req) => {
     const u = await fetch(new URL(String(process.env.SUPABASE_URL).trim()).origin + '/auth/v1/user', { headers: { apikey: process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY, authorization: 'Bearer ' + token } });
     if (!u.ok) return json({ error: 'auth' }, 401);
     const me = await u.json(); if (!me.email_confirmed_at || !admins.includes(String(me.email).toLowerCase())) return json({ error: 'forbidden' }, 403);
+    if (b.tester) return json(await tester(b.tester));
     if (b.clients) return json(await clients(Math.min(500, Math.max(1, Math.floor(Number(b.clients)) || 1))));
     return json(await rpc('web_stats', { d: [1, 7, 30, 90].includes(b.d) ? b.d : 30 }));
   } catch (e) { console.log('stats', String(e).slice(0, 300)); return json({ error: /rpc 404/.test(String(e)) ? 'sql' : 'server' }, 502); }
