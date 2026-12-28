@@ -301,6 +301,8 @@ var PACKS=[
 ], pick='c';
 // ---------- Pagesa me Paysera ----------
 var PAY_LIVE=false, PK='shoku-pay', PT='shoku-prova', paying=false; // PAY_LIVE: ndrysho bashkë me LIVE te netlify/functions/pay.mjs
+// shoku.al/test: hyrje me fjalëkalim për kontrollorët (p.sh. Paysera). Fjalëkalim ka vetëm llogaria që krijohet te Supabase.
+var TST=location.hash==='#test'; if(TST) history.replaceState(null,'',location.pathname);
 if(location.hash==='#provo-pagesen'){ try{ localStorage.setItem(PT,'1'); }catch(e){} history.replaceState(null,'',location.pathname); }
 function payOn(){ try{ return PAY_LIVE||localStorage.getItem(PT)==='1'; }catch(e){ return PAY_LIVE; } }
 function payRef(v){ try{ if(v===undefined){ var j=JSON.parse(localStorage.getItem(PK)); return j&&Date.now()-j.t<36e5?j.r:''; } if(v) localStorage.setItem(PK,JSON.stringify({r:v,t:Date.now()})); else localStorage.removeItem(PK); }catch(e){} return ''; }
@@ -648,8 +650,8 @@ if('serviceWorker' in navigator) window.addEventListener('load',function(){ navi
 function lock(on){ document.querySelectorAll('header,.wrap,.nb,.dock').forEach(function(x){ x.inert=on; }); document.body.style.overflow=on?'hidden':''; }
 // Pa llogari s'hyhet në aplikacion.
 function gate(){ if(user){ own(); var w=document.getElementById('wl'); if(!fname()){ wall('name'); return; } if(w) w.remove(); if(!document.getElementById('io')) lock(false); render(); setTimeout(showInbox,300); return; }
-  close(); if(!S.intro) intro(); else wall(S.pend&&Date.now()-S.pend.at<36e5?'code':'up'); }
-function wall(mode,em){ if(mode!=='load'&&mode!=='name') trk('Regjistrimi');
+  close(); if(TST) return wall('test'); if(!S.intro) intro(); else wall(S.pend&&Date.now()-S.pend.at<36e5?'code':'up'); }
+function wall(mode,em){ if(mode!=='load'&&mode!=='name'&&mode!=='test') trk('Regjistrimi');
   var el=document.getElementById('wl'); if(!el){ el=document.createElement('div'); el.id='wl'; document.body.appendChild(el); } lock(true); el.scrollTop=0;
   var logo=document.querySelector('header a').innerHTML.replace('<svg','<svg class="lg"'), H=function(h,sub,b){ el.innerHTML='<div>'+logo+'<h1>'+h+'</h1><p class="sub">'+sub+'</p>'+b+LEG+'</div>'; }, $=function(id){ return document.getElementById(id); };
   if(mode==='load'){ el.innerHTML='<div>'+logo+'<div class="spin" style="margin-top:30vh"></div></div>'; return; }
@@ -660,6 +662,10 @@ function wall(mode,em){ if(mode!=='load'&&mode!=='name') trk('Regjistrimi');
     $('rs').onclick=function(){ var b=$('rs'); b.disabled=true; getSB().then(function(){ return sendCode(P); }).then(function(r){ b.disabled=false; toast(r.error?otpErr(r.error):'E dërguam prapë.'); }).catch(function(){ b.disabled=false; toast('S\'ka lidhje. Provo prapë.'); }); };
     $('kf').onsubmit=function(e){ e.preventDefault(); var b=$('ks'), c=$('ot').value.replace(/\D/g,''); b.disabled=true;
       getSB().then(function(){ return sb.auth.verifyOtp({email:P.em,token:c,type:'email'}); }).then(function(r){ if(r.error){ b.disabled=false; toast('Kodi s\'është i saktë ose ka skaduar.'); } }).catch(function(){ b.disabled=false; toast('S\'ka lidhje. Provo prapë.'); }); }; return; }
+  if(mode==='test'){ H('Test <em>login</em>','For reviewers. Use the email and password we sent you.','<form id="tf"><label for="te">Email</label><input id="te" type="email" autocomplete="username" autocapitalize="none" required><label for="tp">Password</label><input id="tp" type="password" autocomplete="current-password" required><button class="btn" id="tb">Log in</button></form><p class="sw"><button id="tx">Hyrja e zakonshme</button></p>');
+    $('tx').onclick=function(){ TST=false; gate(); };
+    $('tf').onsubmit=function(e){ e.preventDefault(); var b=$('tb'), off=function(m){ S.pend=null; b.disabled=false; toast(m); }; b.disabled=true;
+      getSB().then(function(){ S.pend={name:'Test',em:'',at:0}; return sb.auth.signInWithPassword({email:$('te').value.trim().toLowerCase(),password:$('tp').value}); }).then(function(r){ if(r.error) return off('Wrong email or password.'); TST=false; try{ localStorage.setItem(PT,'1'); }catch(x){} }).catch(function(){ off('No connection. Please try again.'); }); }; return; }
   var up=mode==='up';
   H(up?'Krijo <em>llogarinë</em>':'Mirë se erdhe <em>prapë</em>',up?'5 skenimet e para i ke falas.':'Hyr me emailin që e ke regjistruar.','<div id="ggw"></div><form id="ef">'+(up?'<label for="nm">Emri</label><input id="nm" autocomplete="given-name" maxlength="40" required placeholder="p.sh. Arben">':'')+'<label for="em">Emaili</label><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="none" required placeholder="emri@email.com" value="'+esc(em||'')+'"><button class="btn" id="es">'+(up?'Regjistrohu':'Hyr')+'</button></form><p class="note">Pa fjalëkalim: të vjen një kod në email.'+(up?'<br>Duke u regjistruar, pranon <a href="/kushtet">Kushtet</a> dhe <a href="/privatesia">Privatësinë</a>.':'')+'</p><p class="sw">'+(up?'Ke llogari? <button id="sw">Hyr</button>':'S\'ke llogari? <button id="sw">Regjistrohu</button>')+'</p>');
   $('sw').onclick=function(){ wall(up?'in':'up',$('em').value.trim()); };

@@ -2,6 +2,10 @@
   publish = "."
 
 [[redirects]]
+  from = "/test"
+  to = "/#test"
+  status = 302
+[[redirects]]
   from = "/terms"
   to = "/kushtet#english"
   status = 301
