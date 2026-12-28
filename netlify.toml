@@ -2,6 +2,18 @@
   publish = "."
 
 [[redirects]]
+  from = "/terms"
+  to = "/kushtet#english"
+  status = 301
+[[redirects]]
+  from = "/privacy"
+  to = "/privatesia#english"
+  status = 301
+[[redirects]]
+  from = "/privacy-policy"
+  to = "/privatesia#english"
+  status = 301
+[[redirects]]
   from = "/privatesia"
   to = "/privatesia.html"
   status = 200
