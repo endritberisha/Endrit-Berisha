@@ -16,6 +16,19 @@ async function clients(page) {
   const list = us.map((u) => { const m = u.user_metadata || {}, x = w[u.id]; return { name: String(m.full_name || m.name || '').slice(0, 60), email: u.email || '', at: u.created_at, last: u.last_sign_in_at || null, ok: !!u.email_confirmed_at, credits: x ? x.credits : null, used: x ? x.used : 0, bought: x ? x.bought : 0 }; });
   return { list: list.sort((a, b) => (a.at < b.at ? 1 : -1)), more: us.length === PER };
 }
+// Kode dhuratë: gjithmonë 10 skenime, çdo kod një herë.
+const GIFT = 10;
+async function gift(act, who) {
+  const base = new URL(String(process.env.SUPABASE_URL).trim()).origin + '/rest/v1/cart_codes', key = String(process.env.SUPABASE_SERVICE_ROLE_KEY).trim(), h = { apikey: key, authorization: 'Bearer ' + key, 'content-type': 'application/json' };
+  let code = null;
+  if (act === 'create') {
+    const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', part = () => Array.from({ length: 4 }, () => A[crypto.randomInt(A.length)]).join(''), name = String(who || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    code = 'CT-' + part() + '-' + part();
+    const r = await fetch(base, { method: 'POST', headers: h, body: JSON.stringify({ code, plan: 'kredite', credits: GIFT, note: 'Dhuratë' + (name ? ': ' + name : '') }) }); if (!r.ok) throw new Error('gift ' + r.status + ' ' + (await r.text()).slice(0, 150));
+  }
+  const q = await fetch(base + '?select=code,note,credits,created_at,redeemed_at&note=like.' + encodeURIComponent('Dhuratë*') + '&order=created_at.desc&limit=20', { headers: h }); if (!q.ok) throw new Error('gifts ' + q.status);
+  return { code, n: GIFT, list: (await q.json()).map((x) => ({ code: x.code, who: String(x.note).replace(/^Dhuratë:? ?/, ''), at: x.created_at, used: x.redeemed_at })) };
+}
 // Llogaria për kontrollorët e Paysera-s (shoku.al/test). Vetëm ky email; fjalëkalimi i ri shihet një herë dhe nuk ruhet te ne.
 const TESTER = 'paysera@shoku.al';
 async function tester(act) {
@@ -39,6 +52,7 @@ export default async (req) => {
     const u = await fetch(new URL(String(process.env.SUPABASE_URL).trim()).origin + '/auth/v1/user', { headers: { apikey: process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY, authorization: 'Bearer ' + token } });
     if (!u.ok) return json({ error: 'auth' }, 401);
     const me = await u.json(); if (!me.email_confirmed_at || !admins.includes(String(me.email).toLowerCase())) return json({ error: 'forbidden' }, 403);
+    if (b.gift) return json(await gift(b.gift, b.who));
     if (b.tester) return json(await tester(b.tester));
     if (b.clients) return json(await clients(Math.min(500, Math.max(1, Math.floor(Number(b.clients)) || 1))));
     return json(await rpc('web_stats', { d: [1, 7, 30, 90].includes(b.d) ? b.d : 30 }));
