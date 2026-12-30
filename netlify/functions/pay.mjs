@@ -1,7 +1,7 @@
 // Shoku – pagesa e paketave me Paysera Checkout. Skenimet shtohen vetëm kur vetë Paysera e konfirmon porosinë si "paid".
 import crypto from 'node:crypto';
 import { rpc, wallet } from './cart-redeem.mjs';
-const LIVE = false; // false: provë, vetëm nga shoku.al/#provo-pagesen. true: e hapur për të gjithë (ndrysho edhe PAY_LIVE te index.html).
+const LIVE = true; // false: vetëm nga shoku.al/#provo-pagesen (ndrysho edhe PAY_LIVE te index.html).
 const PACKS = { a: { name: 'Shok', n: 100, cents: 149 }, b: { name: 'Shok i mirë', n: 250, cents: 299 }, c: { name: 'Shok i ngushtë', n: 400, cents: 349 } };
 const API = 'https://api.paysera.com', SITE = 'https://shoku.al';
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -26,12 +26,17 @@ async function paysera(path, body) {
   const t = await r.text(); if (!r.ok) { const e = new Error('paysera ' + path.split('/').pop().slice(0, 20) + ' ' + r.status + ' ' + t.slice(0, 300)); e.status = r.status; throw e; } return JSON.parse(t);
 }
 // E pyet Payserën për porosinë dhe, nëse është paguar e plotë, i shton skenimet (një herë).
-async function settle(o) {
+async function settle(o, isTest) {
   if (o.status === 'paid') return 'paid';
   if (!o.paysera_id) return 'pending';
   const p = await paysera('/merchant-order/integration/v1/orders/' + encodeURIComponent(o.paysera_id));
   if (p.status === 'paid') {
     if (p.reference !== o.ref || p.currency !== 'EUR' || Number(p.amount) !== o.cents || !(Number(p.amount_paid) >= o.cents)) { console.log('pay mismatch', o.ref, p.reference, p.amount, p.amount_paid, p.currency); return 'pending'; }
+    // Pagesë prove (Test Mode te Paysera): shënohet si provë dhe jep skenime vetëm një herë për llogari.
+    if (LIVE && (isTest || p.is_test === true)) {
+      if (!o.test) await db('?ref=eq.' + o.ref, 'PATCH', { test: true });
+      if ((await db('?user_id=eq.' + encodeURIComponent(o.user_id) + '&test=is.true&status=eq.paid&select=ref&limit=1')).length) return 'pending';
+    }
     if (await rpc('cart_paid', { r: o.ref }) < 0) throw new Error('order missing');
     return 'paid';
   }
@@ -45,7 +50,9 @@ async function hook(req, url) {
   const want = crypto.createHmac('sha256', secret).update(raw).digest(), got = Buffer.from(req.headers.get('x-paysera-signature') || '', 'hex');
   if (!secret || got.length !== want.length || !crypto.timingSafeEqual(got, want)) return json({ error: 'signature' }, 401);
   const o = await find(url.searchParams.get('ref'));
-  if (o) await settle(o);
+  let t = false; try { t = /"is_test"\s*:\s*true/.test(raw.toString('utf8')); } catch {}
+  if (o && o.status === 'paid' && t && !o.test) await db('?ref=eq.' + o.ref, 'PATCH', { test: true });
+  if (o) await settle(o, t);
   return json({ ok: true });
 }
 export default async (req) => {

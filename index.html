@@ -300,9 +300,12 @@ var PACKS=[
   {id:'c',name:'Shok i ngushtë',n:400,price:'3,49 €',trips:20,best:'+150 skenime për 0,50 €'}
 ], pick='c';
 // ---------- Pagesa me Paysera ----------
-var PAY_LIVE=false, PK='shoku-pay', PT='shoku-prova', paying=false; // PAY_LIVE: ndrysho bashkë me LIVE te netlify/functions/pay.mjs
+var PAY_LIVE=true, PK='shoku-pay', PT='shoku-prova', paying=false; // PAY_LIVE: ndrysho bashkë me LIVE te netlify/functions/pay.mjs
 // shoku.al/test: hyrje me fjalëkalim për kontrollorët (p.sh. Paysera). Fjalëkalim ka vetëm llogaria që krijohet te Supabase.
 var TST=location.hash==='#test'; if(TST) history.replaceState(null,'',location.pathname);
+// shoku.al/#paketat=b: nga faqja publike e paketave direkt te blerja, pas hyrjes.
+var BUYP=(/^#paketat(?:=([abc]))?$/.exec(location.hash)); if(BUYP){ if(BUYP[1]) pick=BUYP[1]; history.replaceState(null,'',location.pathname); }
+function buyNow(){ if(BUYP&&user&&fname()){ BUYP=null; setTimeout(function(){ buySheet(); },450); } }
 if(location.hash==='#provo-pagesen'){ try{ localStorage.setItem(PT,'1'); }catch(e){} history.replaceState(null,'',location.pathname); }
 function payOn(){ try{ return PAY_LIVE||localStorage.getItem(PT)==='1'; }catch(e){ return PAY_LIVE; } }
 function payRef(v){ try{ if(v===undefined){ var j=JSON.parse(localStorage.getItem(PK)); return j&&Date.now()-j.t<36e5?j.r:''; } if(v) localStorage.setItem(PK,JSON.stringify({r:v,t:Date.now()})); else localStorage.removeItem(PK); }catch(e){} return ''; }
@@ -596,14 +599,14 @@ function googleBack(q){ var k=null; try{ k=JSON.parse(localStorage.getItem(GK));
   if(!k||k.s!==q.get('state')) return Promise.reject(new Error('state'));
   return sb.auth.signInWithIdToken({provider:'google',token:q.get('id_token'),nonce:k.n}).then(function(r){ if(r.error) throw r.error; user=r.data&&r.data.user||stored(); }); }
 function initAuth(){ var q=new URLSearchParams(location.hash.slice(1)), idt=!!q.get('id_token'), back=/access_token=|id_token=|error=|error_description=/.test(location.hash); user=stored();
-  var done=function(){ ready=true; gate(); if(user){ balance(); sync(); } payReturn(); };
+  var done=function(){ ready=true; gate(); if(user){ balance(); sync(); buyNow(); } payReturn(); };
   if(!back&&!user) return done();
   if(user) gate(); else wall('load');
   var err=/error=|error_description=/.test(location.hash);
   getSB().then(function(){ if(idt) return googleBack(q).catch(function(){ err=true; }); }).then(function(){ if(back) history.replaceState(null,'',location.pathname); if(user){ S.intro=1; S.view=back?'cart':S.view; save(); } if(err) toast('Hyrja s\'u krye. Provo prapë.'); }).catch(function(){}).then(done); }
 function onUser(inn){ S.credits=null; bal='load'; if(!inn){ save(); pill(); gate(); return; }
   var nm=S.pend&&S.pend.name; S.pend=null; S.intro=1; S.view='cart'; save();
-  (!fname()&&nm?setName(nm).catch(function(){}):Promise.resolve()).then(function(){ gate(); scrollTo(0,0); balance(); sync(); if(fname()) toast('Mirë se erdhe, '+fname()+'! 🎉'); }); }
+  (!fname()&&nm?setName(nm).catch(function(){}):Promise.resolve()).then(function(){ gate(); scrollTo(0,0); balance(); sync(); buyNow(); if(fname()) toast('Mirë se erdhe, '+fname()+'! 🎉'); }); }
 function api(url,body){ var h={'content-type':'application/json'};
   var go=function(){ return fetch(url,{method:'POST',headers:h,body:JSON.stringify(body)}); };
   return getSB().then(function(){ return sb.auth.getSession(); }).then(function(r){ if(r.data.session) h.authorization='Bearer '+r.data.session.access_token; return go(); }); }
@@ -618,7 +621,7 @@ var SL=[
   v:'<div class="tg s"><div>Në raft</div><p>0<sup>89 €</sup></p></div><div class="rc r2"><p><span>Bukë</span><b>0,60</b></p><p class="bad"><span>Qumësht</span><b>0,99</b></p><p><span>Vezë</span><b>1,99</b></p></div>'},
  {c:'m',h:'5 skenimet e para<br><em>i ke falas.</em>',t:'Krijo llogarinë me emrin dhe emailin tënd. Skenimet të presin aty.',
   v:'<div class="fv"><b>5</b><span>skenime falas</span></div>',end:1}];
-var LEG='<p class="leg"><a href="/kushtet">Rregullat e blerjes</a><a href="/privatesia">Privatësia</a><a href="https://wa.me/38345595939" target="_blank" rel="noopener">Kontakti</a><small>Bambum Lab L.L.C. · NUI 812444553</small></p>';
+var LEG='<p class="leg"><a href="/paketat">Çmimet</a><a href="/kushtet">Rregullat e blerjes</a><a href="/privatesia">Privatësia</a><a href="https://wa.me/38345595939" target="_blank" rel="noopener">Kontakti</a><small>Bambum Lab L.L.C. · NUI 812444553</small></p>';
 function intro(){
   if(document.getElementById('io')) return;
   trk('Prezantimi');
@@ -650,7 +653,7 @@ if('serviceWorker' in navigator) window.addEventListener('load',function(){ navi
 function lock(on){ document.querySelectorAll('header,.wrap,.nb,.dock').forEach(function(x){ x.inert=on; }); document.body.style.overflow=on?'hidden':''; }
 // Pa llogari s'hyhet në aplikacion.
 function gate(){ if(user){ own(); var w=document.getElementById('wl'); if(!fname()){ wall('name'); return; } if(w) w.remove(); if(!document.getElementById('io')) lock(false); render(); setTimeout(showInbox,300); return; }
-  close(); if(TST) return wall('test'); if(!S.intro) intro(); else wall(S.pend&&Date.now()-S.pend.at<36e5?'code':'up'); }
+  close(); if(TST) return wall('test'); if(BUYP&&!S.pend) return wall('up'); if(!S.intro) intro(); else wall(S.pend&&Date.now()-S.pend.at<36e5?'code':'up'); }
 function wall(mode,em){ if(mode!=='load'&&mode!=='name'&&mode!=='test') trk('Regjistrimi');
   var el=document.getElementById('wl'); if(!el){ el=document.createElement('div'); el.id='wl'; document.body.appendChild(el); } lock(true); el.scrollTop=0;
   var logo=document.querySelector('header a').innerHTML.replace('<svg','<svg class="lg"'), H=function(h,sub,b){ el.innerHTML='<div>'+logo+'<h1>'+h+'</h1><p class="sub">'+sub+'</p>'+b+LEG+'</div>'; }, $=function(id){ return document.getElementById(id); };
@@ -710,10 +713,10 @@ function buySheet(empty,first){
     '<div class="cs" id="cs" aria-live="polite"></div>'+'<div class="sect" style="margin-top:18px"><span>Zgjidh një paketë</span></div>'+
     '<div class="packs" role="radiogroup" aria-label="Paketat">'+PACKS.map(function(k){
       return '<button class="pk" role="radio" data-k="'+k.id+'"><span class="rd"></span><span class="pt"><b>'+k.name+'</b><small><strong>'+k.n+' skenime</strong> · rreth '+k.trips+' blerje</small>'+(k.best?'<em>'+k.best+'</em>':'')+'</span><span class="pp">'+k.price+'</span></button>'; }).join('')+'</div>'+
-    '<a class="btn" style="width:100%;margin-top:14px;text-decoration:none" id="buy" target="_blank" rel="noopener"></a>'+(payOn()?'<a class="note" style="display:block;text-align:center;padding:12px;margin:0;color:var(--g2)" id="wab" target="_blank" rel="noopener">Paguaj me transfer ose cash</a>':'')+
+    '<a class="btn" style="width:100%;margin-top:14px;text-decoration:none" id="buy" target="_blank" rel="noopener"></a>'+(payOn()?'<p class="note" style="text-align:center;margin:10px 0 0">Pagesë e sigurt online përmes <b>Paysera</b></p>':'')+(payOn()?'<a class="note" style="display:block;text-align:center;padding:12px;margin:0;color:var(--g2)" id="wab" target="_blank" rel="noopener">Paguaj me transfer ose cash</a>':'')+
     '<div class="sect"><span>Çka përfiton</span></div>'+
     '<div class="group"><div class="kv"><span>Lexim i një etikete</span><b>1 skenim</b></div><div class="kv"><span>Kontroll i një kuponi</span><b>5 skenime</b></div><div class="kv"><span>Foto që s\'lexohet</span><b>Falas</b></div><div class="kv"><span>Lista, totali, shtimi me dorë</span><b>Falas</b></div></div>'+
-    '<p class="note">Pagesë një herë, pa abonim. Skenimet nuk skadojnë dhe janë në llogarinë tënde. Një blerje = rreth 20 produkte. '+(payOn()?'Pagesa online kryhet te Paysera dhe skenimet shtohen vetë. Me blerjen pranon <a href="/kushtet">Rregullat e blerjes</a>.':'Paguan me transfer ose cash dhe të dërgojmë kodin në WhatsApp. Me blerjen pranon <a href="/kushtet">Rregullat e blerjes</a>.')+'</p>'+
+    '<p class="note">Pagesë një herë, pa abonim. Skenimet nuk skadojnë dhe janë në llogarinë tënde. Një blerje = rreth 20 produkte. '+(payOn()?'Pagesa online kryhet te <b>Paysera</b> dhe skenimet shtohen vetë. Me blerjen pranon <a href="/kushtet">Rregullat e blerjes</a>.':'Paguan me transfer ose cash dhe të dërgojmë kodin në WhatsApp. Me blerjen pranon <a href="/kushtet">Rregullat e blerjes</a>.')+'</p>'+
     '<div class="sect"><span>Ke kod?</span></div>'+
     '<form class="addrow" id="cf"><input id="ci" placeholder="CT-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button aria-label="Aktivizo">✓</button></form>'+
     (empty?'<button class="btn soft" style="width:100%;margin-top:12px" id="man">Shto produktin me dorë</button>':''));
